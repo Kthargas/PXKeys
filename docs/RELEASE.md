@@ -28,3 +28,6 @@ The firmware (`resources/firmware/*.bin`) ships inside the installer. For a new 
 
 ## Installer languages
 The NSIS installer offers a language selector (English, German, French, Spanish, Italian, Brazilian Portuguese, Dutch, Polish, Russian, Japanese, Korean, Simplified Chinese) and preselects the Windows display language. The chosen language is written to `HKCU\Software\PXKeys\InstallerLanguage` and becomes the app's initial language.
+
+### Firmware version numbers
+The keyboard reports an internal revision (`VIA_FIRMWARE_VERSION`, `manifest.json` → `version`). The app shows release numbers instead: revision 7 is **v1** (the first public firmware), revision 8 will be v2, and so on; older development revisions show as v0.x (`fwShow` in `src/ui/core.js`). Keep the internal revision rising with every firmware build; the file name `gmmk2-studio-fw-v<revision>.bin` uses the internal number.

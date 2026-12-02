@@ -47,7 +47,7 @@ export function buildEffects() {
   const box = $('#fxList'); box.innerHTML = '';
   for (const [g, name] of Object.entries(EFFECT_GROUPS)) {
     const h = document.createElement('h4'); h.textContent = name; const w = document.createElement('div'); w.className = 'fx';
-    RGB_EFFECTS.forEach(([label, grp], id) => { if (grp !== g) return; const b = document.createElement('button'); b.className = 'chip'; b.dataset.id = id; b.textContent = label; b.onclick = () => setEffect(id); if (state.mode === 'live' && (state.fwDevice ?? 0) < effectMinFw(id)) { b.disabled = true; b.title = t('This needs firmware v{v} (“Firmware” section).', { v: effectMinFw(id) }); } w.append(b); });
+    RGB_EFFECTS.forEach(([label, grp], id) => { if (grp !== g) return; const b = document.createElement('button'); b.className = 'chip'; b.dataset.id = id; b.textContent = label; b.onclick = () => setEffect(id); if (state.mode === 'live' && (state.fwDevice ?? 0) < effectMinFw(id)) { b.disabled = true; b.title = t('This needs firmware v{v} (“Firmware” section).', { v: 1 }); } w.append(b); });
     box.append(h, w);
   }
 }

@@ -66,7 +66,7 @@ export function renderIntegrations() {
   const opt = (v, cur, label) => `<option value="${v}" ${String(v) === String(cur) ? 'selected' : ''}>${label}</option>`;
   const profOpts = [opt('any', integ.sys.scope, tr('Always'))].concat(state.profiles.map((p) => opt(p.id, integ.sys.scope, tr('Only in profile “{name}”', { name: esc(p.name) })))).join('');
   box.innerHTML = `
-    ${fwOld ? `<div class="banner"><span>${tr('Indicators on single keys need <b>firmware v3</b> (keyboard: {dev}).', { dev: fmtFw(state.fwDevice) })}</span><button class="btn primary" id="integFw">${tr('Go to firmware')}</button></div>` : ''}
+    ${fwOld ? `<div class="banner"><span>${tr('Indicators on single keys need <b>firmware v1</b> (keyboard: {dev}).', { dev: fmtFw(state.fwDevice) })}</span><button class="btn primary" id="integFw">${tr('Go to firmware')}</button></div>` : ''}
     ${!N ? `<div class="banner"><span>${tr('Audio, system load and lock detection are only available in the installed desktop app.')}</span></div>` : ''}
     <div class="integ-grid">
       <div class="card integ"><div class="ihead"><div class="iico">${icon('mic', 20)}</div><div><h3>${tr('Microphone mute')}</h3><p>${tr('A key lights up red while the microphone is muted.')}</p></div>${sw('mic.on', integ.mic.on)}</div>
@@ -88,7 +88,7 @@ export function renderIntegrations() {
         <button class="btn" id="integTest">Anzeigen testen</button></div>
     </div>`;
   const els = buildKeyboard($('#kbMic'), (i) => { integ.mic.key = i; saveInteg(); mark(); }); const mark = () => els.forEach((e, i) => e.classList.toggle('sel', i === integ.mic.key)); refreshCaps(els); mark();
-  $('#integTest').onclick = () => { rt.testUntil = Date.now() + 2500; if ((state.fwDevice ?? 0) < 3) toast(tr('This needs firmware v3.'), true); };
+  $('#integTest').onclick = () => { rt.testUntil = Date.now() + 2500; if ((state.fwDevice ?? 0) < 3) toast(tr('This needs firmware v1.'), true); };
   $('#integFw')?.addEventListener('click', () => switchView('fw'));
   requestAnimationFrame(fitAll); updateIntegStatus();
 }

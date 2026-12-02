@@ -1,12 +1,12 @@
 import { LANGUAGES, getPreference, setPreference, t } from '../i18n.js';
 import { LICENSES } from '../licenses-data.js';
-import { $, $$, N, esc, fmtFw, guard, state, toast } from './core.js';
+import { $, $$, N, esc, fmtFw, fwShow, guard, state, toast } from './core.js';
 import { showIntro } from './intro.js';
 import { openPalette } from './palette.js';
 import { setAuto } from './profiles-ui.js';
 
 // ---------- Settings ----------
-const aboutHtml = () => `<div class="setrow"><div><b>PXKeys ${state.appVersion ? 'v' + state.appVersion : t('(development build)')}</b><small>${t('Control center for the Glorious GMMK2 96% ISO')} · ${t('Firmware in this app: v{v}', { v: state.fwInfo?.version ?? '–' })}${state.mode === 'live' ? ' · ' + t('on the keyboard: {v}', { v: fmtFw(state.fwDevice) }) : ''}</small></div></div>`;
+const aboutHtml = () => `<div class="setrow"><div><b>PXKeys ${state.appVersion ? 'v' + state.appVersion : t('(development build)')}</b><small>${t('Control center for the Glorious GMMK2 96% ISO')} · ${t('Firmware in this app: v{v}', { v: state.fwInfo ? fwShow(state.fwInfo.version) : '–' })}${state.mode === 'live' ? ' · ' + t('on the keyboard: {v}', { v: fmtFw(state.fwDevice) }) : ''}</small></div></div>`;
 /** Custom title bar: window buttons, version, quick search. */
 export function initTitlebar() {
   $('#tbTitle').textContent = t('Home'); $('#tbSearch').onclick = openPalette;
