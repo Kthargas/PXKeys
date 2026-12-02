@@ -15,10 +15,7 @@ export const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '
 export const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 export const clone = (o) => JSON.parse(JSON.stringify(o));
 export const same = (a, b) => JSON.stringify(a) === JSON.stringify(b);
-// The keyboard reports an internal firmware revision (7 = first public release). Users see release numbers: revision 7 is v1,
-// older development revisions show as v0.x.
-export const fwShow = (rev) => (rev >= 7 ? String(rev - 6) : '0.' + rev);
-export const fmtFw = (v) => (v == null ? 'unknown' : 'v' + fwShow(v));
+export const fmtFw = (v) => (v == null ? 'unbekannt' : 'v' + v);
 export const defaultAt = (l, i) => (DEFAULT_KEYMAP[l] ? DEFAULT_KEYMAP[l][i] : 1);
 export const keyPos = LAYOUT_KEYS.map(([, , x, y, w, h]) => [(x + w / 2) / KB_W, (y + h / 2) / KB_H]);
 export const deg = (hue255) => (hue255 / 255) * 360;

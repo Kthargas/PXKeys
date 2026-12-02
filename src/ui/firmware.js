@@ -1,5 +1,5 @@
 import { connect, isViaDevice, setBanner } from './connection.js';
-import { $, $$, N, ask, fmtFw, fwShow, same, sleep, state, toast, view } from './core.js';
+import { $, $$, N, ask, fmtFw, same, sleep, state, toast, view } from './core.js';
 import { commitKeymap, refreshKeys, refreshTestKeys } from './keyboard.js';
 import { switchView } from './nav.js';
 import { saveMacros } from '../macros.js';
@@ -17,8 +17,8 @@ export function refreshFw() {
   $('#fwApp').textContent = fmtFw(info.version); $('#fwDev').textContent = live ? fmtFw(dev) : t('not connected');
   const old = live && (dev == null || dev < info.version);
   $('#fwState').textContent = !live ? t('Keyboard not connected – installing is still possible (flash mode required)') : old ? t('⬆ Update available') : t('✔ Up to date');
-  $('#fwBtn').textContent = old ? t('Update to v{v}', { v: fwShow(info.version) }) : t('Reinstall firmware');
-  if (old && !state.flashing) setBanner(`<span>${t('New firmware <b>v{v}</b> available (keyboard: {dev}).', { v: fwShow(info.version), dev: fmtFw(dev) })}</span><button class="btn primary" id="bannerBtn">${t('Update now')}</button>`, () => switchView('fw'));
+  $('#fwBtn').textContent = old ? t('Update to v{v}', { v: info.version }) : t('Reinstall firmware');
+  if (old && !state.flashing) setBanner(`<span>${t('New firmware <b>v{v}</b> available (keyboard: {dev}).', { v: info.version, dev: fmtFw(dev) })}</span><button class="btn primary" id="bannerBtn">${t('Update now')}</button>`, () => switchView('fw'));
 }
 const setStep = (name, status) => {
   const order = ['prepare', 'waiting', 'writing', 'reset', 'connect'], idx = order.indexOf(name);
@@ -27,7 +27,7 @@ const setStep = (name, status) => {
 const findViaDevice = async () => (navigator.hid ? (await navigator.hid.getDevices()).find(isViaDevice) : null);
 const flashFirmware = async () => {
   if (state.flashing) return; const info = state.fwInfo, live = state.mode === 'live';
-  if (!(await ask(t('Install firmware?'), t('Version {v} will be written to the keyboard (about 30 seconds). The keyboard cannot be used meanwhile – keep a mouse handy. Layout and lighting are backed up first.', { v: fwShow(info.version) }), t('Install')))) return;
+  if (!(await ask(t('Install firmware?'), t('Version {v} will be written to the keyboard (about 30 seconds). The keyboard cannot be used meanwhile – keep a mouse handy. Layout and lighting are backed up first.', { v: info.version }), t('Install')))) return;
   state.flashing = true; $('#fwBtn').disabled = true; setBanner('');
   const log = $('#fwLog'); log.hidden = true; log.textContent = ''; $('#fwHint').hidden = true; let off = () => {}, hintTimer;
   try {
