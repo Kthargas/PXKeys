@@ -47,7 +47,8 @@
       {
         "provider": "github",
         "owner": "Kthargas",
-        "repo": "PXKeys"
+        "repo": "PXKeys",
+        "releaseType": "release"
       }
     ],
     "asar": true,
