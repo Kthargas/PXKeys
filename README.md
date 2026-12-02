@@ -1,64 +1,72 @@
-<p align="center"><img src="docs/banner.png" alt="PXKeys – Steuerzentrale für die Glorious GMMK2"></p>
+<p align="center"><img src="docs/banner.png" alt="PXKeys – control center for the Glorious GMMK2"></p>
 
 # PXKeys
 
-Steuerzentrale für die **Glorious GMMK2 96 % ISO** (QMK + VIA).
+Control center for the **Glorious GMMK2 96% ISO** (QMK + VIA).
 
-## Funktionen
-- **Start:** Live-Vorschau der Beleuchtung auf der Tastatur, aktives Profil, Effekt/Helligkeit/Tempo auf einen Blick
-- **Profile:** Licht (und optional eine eigene Tastenbelegung) pro Programm, z. B. WoW. Wechselt automatisch, sobald das Programm im Vordergrund ist; Programme lassen sich aus der Liste laufender Programme, über „Zuletzt benutzt“ oder per Namen zuordnen
-- **Tasten:** Belegen, per Drag & Drop tauschen, 3 Layer, Medien-/Maus-/Layer-Tasten
-- **Beleuchtung:** 57 Effekte, Farbe, Helligkeit, Tempo; Änderungen gehören zum aktiven Profil. Die 12 Effekte „Basis + …“ (Firmware v5: Tastendruck, Welle, Nachleuchten, Splash, Breit, Kreuz, Raute, Heatmap, Regenbogen-Splash, Funken, Scanner, Atmen) kombinieren ein frei wählbares Basislicht (an/aus, eigene Farbe) mit der Reaktion auf Tastendrücke
-- **Tastentest** direkt aus der Hardware, **Sicherung**, **Firmware-Update per Klick**
-- **Integrationen:** Mikrofon-Stummschaltung (Taste leuchtet rot), Lautstärke-Balken auf der Zahlenreihe, CPU/RAM/GPU-Balken auf den F-Tasten, Licht aus bei Sperre/Leerlauf; Caps Lock (weiß) und Num Lock aus (orange) direkt in der Firmware. Einzeltasten-Anzeigen brauchen Firmware v3
-- **Makros:** Texte, Tastenfolgen, Kombinationen und Pausen auf eine Taste legen (16 Plätze, 225 Bytes ab Firmware v7), Export/Import als Datei, Schritte per Ziehen umsortieren, mit Aufnahme echter Tastendrücke; deutsches Layout wird berücksichtigt. Schleifen: Schritt „Wiederholung“ (die nächsten k Schritte n-mal) und Ablauf je Makro: einmal, solange die Taste gehalten wird, oder umschalten (Endlosschleife) mit einstellbarer Pause (Firmware v6)
-- **Farben:** Jede Taste in einer eigenen Farbe (8-Farben-Palette pro Profil, malen per Klick/Ziehen, Schnellwerkzeuge); die Effekte „Eigene Farben“ und „+ Tastendruck“ laufen komplett auf der Tastatur (Firmware v7)
-- **Aktionen:** Tasten „PX1 … PX16“, die PXKeys steuern (Profil wechseln, Licht an/aus, Helligkeit, Effekt, Automatik). Frei auf beliebige Tasten legbar, Zuordnung der Aktion in der App (die App muss laufen, Infobereich genügt)
-- **Rückgängig/Wiederholen** für Tastenänderungen (Strg+Z / Strg+Y), **Tray-Schnellmenü** (Profil, Automatik, Helligkeit, Licht aus), **Einführung** beim ersten Start, **Diagnose-Export** und **Lizenzen** in den Einstellungen, **automatische Updates** über GitHub Releases (siehe `docs/RELEASE.md`)
-- **Fn-Vorschau:** Wird Fn (oder eine „Layer halten“-Taste) gedrückt, zeigt die Vorschau in der App sofort diesen Layer
-- **Hintergrundbetrieb** (Tray), Autostart, **Schnellsuche** mit Strg+K
+The app is available in English, Deutsch, Français, Español, Italiano, Português (Brasil), Nederlands, Polski, Русский, 日本語, 한국어 and 简体中文. The Windows installer lets you pick the language and preselects your system language; inside the app you can change it under Settings → Language.
 
-## Windows-Programm bauen
-`npm run dist` erzeugt in `dist/` einen Installer (`PXKeys-Setup-<Version>.exe`) und eine portable Version.
-Firmware (`resources/firmware`) und Flash-Werkzeug (`resources/tools`) sind enthalten.
-Neue Firmware: `firmware/keymaps/studio` ändern, `VIA_FIRMWARE_VERSION` erhöhen, mit QMK kompilieren, `.bin` nach `resources/firmware/` kopieren, `manifest.json` anpassen.
-Logo: Quelldateien und Stylesheet liegen in `branding/`. `python tools/make_icons.py` erzeugt daraus alle Icons (App, Fenster, Tray hell/dunkel mit transparentem Hintergrund).
+## Features
+- **Home:** live preview of the keyboard lighting, active profile, effect/brightness/speed at a glance
+- **Profiles:** lighting (and optionally a separate key layout) per program, e.g. WoW. Switches automatically when the program comes to the foreground; assign programs from the list of running programs, from "Recently used", or by name
+- **Keys:** assign keys, swap them by drag & drop, 3 layers, media/mouse/layer keys
+- **Lighting:** 57 effects, color, brightness, speed; changes belong to the active profile. The 12 "Base + …" effects (firmware v5: key press, wave, glow, splash, wide, cross, diamond, heatmap, rainbow splash, sparks, scanner, breathing) combine a freely chosen base light (on/off, own color) with the reaction to key presses
+- **Key test** straight from the hardware, **backup**, **one-click firmware update**
+- **Integrations:** microphone mute (key lights up red), volume bar on the number row, CPU/RAM/GPU bars on the F keys, lights off on lock/idle; Caps Lock (white) and Num Lock off (orange) directly in the firmware. Single-key indicators need firmware v3
+- **Macros:** put text, key sequences, combinations and pauses on one key (16 slots, 225 bytes from firmware v7), export/import as a file, reorder steps by dragging, record real key presses; the German layout is taken into account. Loops: a "Repeat" step (the next k steps n times) and per-macro playback: once, while the key is held, or toggle (endless loop) with an adjustable pause (firmware v6)
+- **Colors:** every key in its own color (8-color palette per profile, paint by click/drag, quick tools); the "Custom colors" and "+ key press" effects run entirely on the keyboard (firmware v7)
+- **Actions:** keys "PX1 … PX16" that control PXKeys (switch profile, light on/off, brightness, effect, auto-switching). Place them on any key; the action is assigned in the app (the app must be running, the tray is enough)
+- **Undo/redo** for key changes (Ctrl+Z / Ctrl+Y), **tray quick menu** (profile, auto-switching, brightness, lights off), **introduction** on first launch, **diagnostics export** and **licenses** in the settings, **automatic updates** via GitHub Releases (see `docs/RELEASE.md`)
+- **Fn preview:** while Fn (or a "hold layer" key) is pressed, the preview in the app immediately shows that layer
+- **Background mode** (tray), autostart, **quick search** with Ctrl+K
 
-## Entwicklung
+## Building the Windows app
+`npm run dist` creates an installer (`PXKeys-Setup-<version>.exe`) and a portable version in `dist/`.
+Firmware (`resources/firmware`) and the flash tool (`resources/tools`) are included.
+New firmware: change `firmware/keymaps/studio`, raise `VIA_FIRMWARE_VERSION`, compile with QMK, copy the `.bin` to `resources/firmware/`, adjust `manifest.json`.
+Logo: the source files and stylesheet are in `branding/`. `python tools/make_icons.py` generates all icons from them (app, window, tray light/dark with transparent background).
+
+### Localization
+Translations live in `src/locales/<code>.js` (a dictionary from the English text to the translation). Missing entries fall back to English. The installer languages are listed in `package.json` under `build.nsis.installerLanguages`; the language chosen there is stored in `HKCU\Software\PXKeys\InstallerLanguage` (see `build/installer.nsh`) and used as the app's initial language.
+
+## Development
 ```powershell
 npm install
-node node_modules/electron/install.js   # falls npm das Electron-Binary blockiert hat
-npm start        # App starten
-npm test         # Tests
+node node_modules/electron/install.js   # if npm blocked the Electron binary
+npm start        # run the app
+npm test         # tests
 ```
 
-## 2. Firmware auf QMK umstellen (nötig für die echte Steuerung)
+## Switching the firmware to QMK (needed for full control)
 
-> ⚠️ Flashen verändert die Tastatur-Firmware. Der Weg ist bei der GMMK2 gut erprobt, aber **ich konnte die Firmware hier weder kompilieren noch flashen** – das machst du selbst. Der Bootloader (WB32-DFU) ist unveränderlich, die Tastatur lässt sich also jederzeit wieder neu flashen.
-> Lade dir **vorher die Original-Firmware** von Glorious herunter (Support-Seite zur GMMK2), falls du zurück willst.
+> ⚠️ Flashing changes the keyboard firmware. The route is well proven on the GMMK2, but the firmware has to be flashed by you. The bootloader (WB32-DFU) is immutable, so the keyboard can always be flashed again.
+> Download the **original firmware** from Glorious (GMMK2 support page) beforehand in case you want to go back.
 
-1. **QMK MSYS** installieren: <https://msys.qmk.fm>, dann im QMK-MSYS-Terminal `qmk setup`.
-2. Ordner `firmware/keymaps/studio` hierher kopieren:
+The simplest way is the in-app "Firmware" section (one click). To build it yourself:
+
+1. Install **QMK MSYS**: <https://msys.qmk.fm>, then run `qmk setup` in the QMK MSYS terminal.
+2. Copy the folder `firmware/keymaps/studio` to
    `qmk_firmware/keyboards/gmmk/gmmk2/p96/iso/keymaps/studio`
-3. Bauen: `qmk compile -kb gmmk/gmmk2/p96/iso -km studio`
-4. Tastatur in den **Bootloader** bringen: USB abziehen, **Esc gedrückt halten**, USB einstecken (alternativ Reset-Pin unter der Leertaste).
-5. Flashen: `qmk flash -kb gmmk/gmmk2/p96/iso -km studio`
-6. USB neu einstecken, `npm start` – oben links erscheint „Verbunden“.
+3. Build: `qmk compile -kb gmmk/gmmk2/p96/iso -km studio`
+4. Put the keyboard into **bootloader** mode: unplug USB, **hold Esc**, plug USB in (alternatively the reset pin under the space bar).
+5. Flash: `qmk flash -kb gmmk/gmmk2/p96/iso -km studio`
+6. Replug USB, run `npm start` – "Connected" appears at the top left.
 
-Die Vorlage entspricht der Standard-QMK-Belegung (Fn = rechts neben Alt Gr; Fn+Esc = Bootloader) plus `VIA_ENABLE = yes` und 3 Layern.
+The template matches the standard QMK layout (Fn = right of Alt Gr; Fn+Esc = bootloader) plus `VIA_ENABLE = yes` and 3 layers.
 
-## Dateien
-| Pfad | Inhalt |
+## Files
+| Path | Contents |
 |---|---|
-| `main.js` | Electron-Hauptprozess, gibt WebHID für die Tastatur frei |
-| `src/via.js` | VIA-Protokoll (Keymap, RGB, Matrix, Bootloader) |
-| `src/app.js`, `index.html`, `styles.css` | Oberfläche |
-| `src/simulator.js` | simulierte Tastatur (Demo + Tests) |
-| `src/config.js` | Layer-Anzahl, RGB-Effektliste (muss zur Firmware passen) |
-| `firmware/keymaps/studio` | QMK-Keymap mit VIA |
-| `tools/` | Generatoren für Keycode-Tabelle und Standard-Belegung aus QMK-Daten |
+| `main.js` | Electron main process, grants WebHID access to the keyboard |
+| `src/via.js` | VIA protocol (keymap, RGB, matrix, bootloader) |
+| `src/ui.js`, `src/ui/`, `index.html`, `styles.css` | User interface |
+| `src/i18n.js`, `src/locales/` | Localization |
+| `src/simulator.js` | simulated keyboard (demo + tests) |
+| `src/config.js` | layer count, RGB effect list (must match the firmware) |
+| `firmware/keymaps/studio` | QMK keymap with VIA |
+| `tools/` | generators for the keycode table and default layout from QMK data |
 
-## Bekannte Grenzen
-- Makros und Tap-Dance fehlen noch (die VIA-Befehle dafür sind vorbereitet, aber nicht in der Oberfläche).
-- Effekt-IDs hängen an der Reihenfolge der in QMK aktivierten Animationen (`src/config.js`); bei Abweichungen dort anpassen.
-- Mit nur 3 Layern wegen des kleinen EEPROMs (`firmware/.../config.h`).
+## Known limits
+- Tap dance is not available yet.
+- Effect IDs depend on the order of the animations enabled in QMK (`src/config.js`); adjust there if they differ.
+- Only 3 layers because of the small EEPROM (`firmware/.../config.h`).

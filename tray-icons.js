@@ -1,10 +1,10 @@
-// Tray-Icon: freistehendes Zeichen mit transparentem Hintergrund, passend zur Taskleiste (hell/dunkel).
+// Tray icon: free-standing glyph with a transparent background, matching the taskbar (light/dark).
 const { nativeImage } = require('electron');
 const { spawn } = require('child_process');
 const fs = require('fs');
 const path = require('path');
 
-/** Liest aus der Registry, ob die Windows-Taskleiste hell ist (SystemUsesLightTheme = 1). */
+/** Reads from the registry whether the Windows taskbar is light (SystemUsesLightTheme = 1). */
 function taskbarIsLight() {
   return new Promise((resolve) => {
     if (process.platform !== 'win32') return resolve(false);
@@ -16,7 +16,7 @@ function taskbarIsLight() {
   });
 }
 
-/** Bild mit drei Größen (100 %, 200 %, 300 % Skalierung) aus den gezeichneten 16/32 px und deren Vielfachen. */
+/** Image with three sizes (100 %, 200 %, 300 % scaling) from the drawn 16/32 px and their multiples. */
 async function trayImage(resDir) {
   const kind = (await taskbarIsLight()) ? 'light' : 'dark';
   const img = nativeImage.createEmpty();

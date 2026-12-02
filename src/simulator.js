@@ -1,4 +1,4 @@
-// Simulierte Tastatur für den Demo-Modus und die Tests – spricht dasselbe VIA-Protokoll.
+// Simulated keyboard for demo mode and the tests – speaks the same VIA protocol.
 import { CMD, KB_VALUE, RGB_CHANNEL, RGB_VALUE } from './via.js';
 import { MATRIX_ROWS, MATRIX_COLS, LAYOUT_KEYS } from './layout-data.js';
 import { DEFAULT_KEYMAP } from './default-keymap.js';
@@ -22,7 +22,7 @@ export class SimulatedKeyboard {
       this.keymap[o] = code >> 8; this.keymap[o + 1] = code & 0xff;
     }));
   }
-  /** Simuliert eine Aktionstaste (Tastatur meldet sich von selbst). */
+  /** Simulates an action key (the keyboard reports by itself). */
   fireAction(n, pressed = true) { if (this.onEvent) this.onEvent(new Uint8Array([CMD.ACTION, n, pressed ? 1 : 0])); }
   press(row, col, down) { this.matrix[row] = down ? this.matrix[row] | (1 << col) : this.matrix[row] & ~(1 << col); }
 

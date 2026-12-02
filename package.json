@@ -1,7 +1,7 @@
 {
   "name": "pxkeys",
   "version": "0.1.0",
-  "description": "PXKeys – Steuerzentrale für die Glorious GMMK2 (QMK/VIA)",
+  "description": "PXKeys – control center for the Glorious GMMK2 (QMK/VIA)",
   "main": "main.js",
   "private": true,
   "scripts": {
@@ -77,7 +77,24 @@
       "createStartMenuShortcut": true,
       "shortcutName": "PXKeys",
       "deleteAppDataOnUninstall": false,
-      "artifactName": "PXKeys-Setup-${version}.${ext}"
+      "artifactName": "PXKeys-Setup-${version}.${ext}",
+      "installerLanguages": [
+        "en_US",
+        "de_DE",
+        "fr_FR",
+        "es_ES",
+        "it_IT",
+        "pt_BR",
+        "nl_NL",
+        "pl_PL",
+        "ru_RU",
+        "ja_JP",
+        "ko_KR",
+        "zh_CN"
+      ],
+      "multiLanguageInstaller": true,
+      "displayLanguageSelector": true,
+      "include": "build/installer.nsh"
     },
     "portable": {
       "artifactName": "PXKeys-Portable-${version}.${ext}"

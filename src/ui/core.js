@@ -4,9 +4,10 @@ import { icon } from '../icons.js';
 import { LAYOUT_KEYS } from '../layout-data.js';
 import { KB_H, KB_W } from '../lightsim.js';
 import { POPULAR_APPS, loadProfiles, normalizeExe, saveProfiles } from '../profiles.js';
+import { t } from '../i18n.js';
 
 export const U = 46;
-export const N = window.studioNative; // nur in der Desktop-App vorhanden
+export const N = window.studioNative; // only available in the desktop app
 export const $ = (s, r = document) => r.querySelector(s);
 export const $$ = (s, r = document) => [...r.querySelectorAll(s)];
 export const hex = (c) => '0x' + c.toString(16).toUpperCase().padStart(4, '0');
@@ -22,7 +23,7 @@ export const deg = (hue255) => (hue255 / 255) * 360;
 export const state = {
   baseTimer: null, lastBaseSent: '', lastPkSent: '', lightPrev: 0, liveLayer: null, via: null, mode: 'none', layers: LAYER_COUNT, keymap: null, layer: 0, sel: null, rgb: null, capture: false, view: 'home',
   seen: new Set(), sim: null, protocol: 0, cat: 'letters', query: '', fwDevice: null, fwInfo: null, flashing: false,
-  profiles: loadProfiles(), activeId: 'default', reason: 'Standardprofil – gilt, wenn kein anderes Profil passt', fg: '', auto: localStorage.getItem('gmmk2.auto') !== '0',
+  profiles: loadProfiles(), activeId: 'default', reason: t('Default profile – applies when no other profile matches'), fg: '', auto: localStorage.getItem('gmmk2.auto') !== '0',
   selProfile: 'default', creating: false, baseKeymap: null, keymapOwner: null, settings: null, procs: null, applyChain: Promise.resolve(), defTimer: null,
 };
 export const view = { keyEls: [], testEls: [], homeEls: [], colorEls: [] };

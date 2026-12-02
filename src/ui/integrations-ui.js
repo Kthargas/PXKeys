@@ -4,6 +4,7 @@ import { RGB_VALUE } from '../via.js';
 import { $, N, esc, fmtFw, guard, state, toast } from './core.js';
 import { buildKeyboard, fitAll, refreshCaps } from './keyboard.js';
 import { switchView } from './nav.js';
+import { t as tr } from '../i18n.js';
 
 // ---------- Integrationen ----------
 export const integ = loadIntegrations();
@@ -32,7 +33,7 @@ async function indTick() {
     const entries = diffEntries(rt.prev, next, next.size > 0 && now - rt.lastSent > 1000);
     if (entries.length) { await state.via.setIndicators(entries); rt.lastSent = now; }
     rt.prev = next;
-  } catch (e) { /* Verbindung kurz weg – nächster Takt versucht es erneut */ } finally { rt.busy = false; }
+  } catch (e) { /* connection briefly gone – the next tick retries */ } finally { rt.busy = false; }
 }
 
 export function initIntegrations() {
@@ -50,12 +51,12 @@ function updateIntegStatus() {
   if (state.view !== 'integrations') return;
   const set = (id, txt) => { const el = $('#' + id); if (el) el.textContent = txt; };
   const a = rt.audio;
-  set('micStatus', !N ? 'Nur in der Desktop-App' : !a ? 'Warte auf Daten …' : a.micMute === null ? 'Kein Mikrofon gefunden' : a.micMute ? '🔴 Mikrofon ist stumm' : '🟢 Mikrofon ist aktiv');
-  set('volStatus', !N ? 'Nur in der Desktop-App' : !a || a.vol === null ? 'Warte auf Daten …' : a.mute ? `Stumm (Pegel ${a.vol} %)` : `Lautstärke ${a.vol} %`);
+  set('micStatus', !N ? tr('Desktop app only') : !a ? tr('Waiting for data …') : a.micMute === null ? tr('No microphone found') : a.micMute ? tr('🔴 Microphone is muted') : tr('🟢 Microphone is active'));
+  set('volStatus', !N ? tr('Desktop app only') : !a || a.vol === null ? tr('Waiting for data …') : a.mute ? tr('Muted (level {v} %)', { v: a.vol }) : tr('Volume {v} %', { v: a.vol }));
   const m = rt.metrics;
   for (const [k, id] of [['cpu', 'Cpu'], ['ram', 'Ram'], ['gpu', 'Gpu']]) {
     const v = m ? m[k] : null, bar = $('#bar' + id), t = $('#val' + id);
-    if (t) t.textContent = v == null ? (k === 'gpu' && N ? 'nicht verfügbar' : '–') : v + ' %';
+    if (t) t.textContent = v == null ? (k === 'gpu' && N ? tr('not available') : '–') : v + ' %';
     if (bar) { bar.style.width = (v ?? 0) + '%'; bar.style.background = meterColor(v ?? 0); }
   }
 }
@@ -63,31 +64,31 @@ export function renderIntegrations() {
   const box = $('#integBox'), live = state.mode === 'live', fwOld = live && (state.fwDevice ?? 0) < 3;
   const sw = (k, on) => `<label class="switch"><input type="checkbox" data-k="${k}" ${on ? 'checked' : ''}><span></span></label>`;
   const opt = (v, cur, label) => `<option value="${v}" ${String(v) === String(cur) ? 'selected' : ''}>${label}</option>`;
-  const profOpts = [opt('any', integ.sys.scope, 'Immer')].concat(state.profiles.map((p) => opt(p.id, integ.sys.scope, 'Nur im Profil „' + esc(p.name) + '“'))).join('');
+  const profOpts = [opt('any', integ.sys.scope, tr('Always'))].concat(state.profiles.map((p) => opt(p.id, integ.sys.scope, tr('Only in profile “{name}”', { name: esc(p.name) })))).join('');
   box.innerHTML = `
-    ${fwOld ? `<div class="banner"><span>Für Anzeigen auf einzelnen Tasten ist <b>Firmware v3</b> nötig (Tastatur: ${fmtFw(state.fwDevice)}).</span><button class="btn primary" id="integFw">Zur Firmware</button></div>` : ''}
-    ${!N ? '<div class="banner"><span>Audio, Auslastung und Sperr-Erkennung gibt es nur in der installierten Desktop-App.</span></div>' : ''}
+    ${fwOld ? `<div class="banner"><span>${tr('Indicators on single keys need <b>firmware v3</b> (keyboard: {dev}).', { dev: fmtFw(state.fwDevice) })}</span><button class="btn primary" id="integFw">${tr('Go to firmware')}</button></div>` : ''}
+    ${!N ? `<div class="banner"><span>${tr('Audio, system load and lock detection are only available in the installed desktop app.')}</span></div>` : ''}
     <div class="integ-grid">
-      <div class="card integ"><div class="ihead"><div class="iico">${icon('mic', 20)}</div><div><h3>Mikrofon-Stummschaltung</h3><p>Eine Taste leuchtet rot, solange das Mikrofon stumm ist.</p></div>${sw('mic.on', integ.mic.on)}</div>
+      <div class="card integ"><div class="ihead"><div class="iico">${icon('mic', 20)}</div><div><h3>${tr('Microphone mute')}</h3><p>${tr('A key lights up red while the microphone is muted.')}</p></div>${sw('mic.on', integ.mic.on)}</div>
         <div class="istatus" id="micStatus">–</div>
-        <div class="muted">Anzeige-Taste wählen:</div><div class="kb-fit-wrap mini"><div class="kb-fit"><div class="kb ro" id="kbMic"></div></div></div>
+        <div class="muted">${tr('Choose the indicator key:')}</div><div class="kb-fit-wrap mini"><div class="kb-fit"><div class="kb ro" id="kbMic"></div></div></div>
         <label class="check"><input type="checkbox" data-k="mic.blink" ${integ.mic.blink ? 'checked' : ''}> Blinkend</label></div>
-      <div class="card integ"><div class="ihead"><div class="iico">${icon('volume-2', 20)}</div><div><h3>Lautstärke-Balken</h3><p>Die Zahlenreihe 1–0 zeigt kurz den Pegel, wenn sich die Lautstärke ändert. Stumm: alles rot.</p></div>${sw('vol.on', integ.vol.on)}</div>
+      <div class="card integ"><div class="ihead"><div class="iico">${icon('volume-2', 20)}</div><div><h3>${tr('Volume bar')}</h3><p>${tr('The number row 1–0 briefly shows the level when the volume changes. Muted: all red.')}</p></div>${sw('vol.on', integ.vol.on)}</div>
         <div class="istatus" id="volStatus">–</div></div>
-      <div class="card integ"><div class="ihead"><div class="iico">${icon('gauge', 20)}</div><div><h3>System-Auslastung</h3><p>F1–F4 CPU, F5–F8 Arbeitsspeicher, F9–F12 Grafikkarte (NVIDIA): grün bis rot.</p></div>${sw('sys.on', integ.sys.on)}</div>
+      <div class="card integ"><div class="ihead"><div class="iico">${icon('gauge', 20)}</div><div><h3>${tr('System load')}</h3><p>${tr('F1–F4 CPU, F5–F8 memory, F9–F12 graphics card (NVIDIA): green to red.')}</p></div>${sw('sys.on', integ.sys.on)}</div>
         <div class="meters">${[['cpu', 'Cpu', 'CPU'], ['ram', 'Ram', 'RAM'], ['gpu', 'Gpu', 'GPU']].map(([k, id, l]) => `<label class="meter"><span class="mlabel"><input type="checkbox" data-k="sys.${k}" ${integ.sys[k] ? 'checked' : ''}> ${l}</span><span class="mbar"><i id="bar${id}"></i></span><span class="mval" id="val${id}">–</span></label>`).join('')}</div>
         <label class="slider"><span>Anzeigen</span><select data-k="sys.scope">${profOpts}</select></label></div>
-      <div class="card integ"><div class="ihead"><div class="iico">${icon('moon', 20)}</div><div><h3>Sperre &amp; Leerlauf</h3><p>Licht dimmen oder ausschalten, wenn der PC gesperrt ist oder du länger nichts tust.</p></div>${sw('idle.on', integ.idle.on)}</div>
+      <div class="card integ"><div class="ihead"><div class="iico">${icon('moon', 20)}</div><div><h3>${tr('Lock &amp; idle')}</h3><p>${tr('Dim or switch off the light when the PC is locked or you have been idle for a while.')}</p></div>${sw('idle.on', integ.idle.on)}</div>
         <div class="two">
-          <label class="slider"><span>Beim Sperren / Standby</span><select data-k="idle.lockMode">${opt('off', integ.idle.lockMode, 'Licht aus')}${opt('dim', integ.idle.lockMode, 'Dimmen')}${opt('none', integ.idle.lockMode, 'Nichts tun')}</select></label>
-          <label class="slider"><span>Nach Leerlauf von</span><select data-k="idle.idleMin">${[[0, 'nie'], [1, '1 Minute'], [5, '5 Minuten'], [10, '10 Minuten'], [15, '15 Minuten'], [30, '30 Minuten'], [60, '1 Stunde']].map(([v, l]) => opt(v, integ.idle.idleMin, l)).join('')}</select></label>
-          <label class="slider"><span>Dann</span><select data-k="idle.idleAction">${opt('dim', integ.idle.idleAction, 'Dimmen')}${opt('off', integ.idle.idleAction, 'Licht aus')}</select></label>
-          <label class="slider"><span>Dimmstärke <b id="dimVal">${integ.idle.dimPct} %</b></span><input type="range" data-k="idle.dimPct" min="5" max="60" step="5" value="${integ.idle.dimPct}"></label></div></div>
-      <div class="card integ"><div class="ihead"><div class="iico">${icon('lightbulb', 20)}</div><div><h3>Tastenlicht-Test &amp; Lock-Anzeigen</h3><p>Zeigt kurz einen Regenbogen auf F-Reihe und Zahlenreihe. <b>Caps Lock</b> leuchtet weiß, wenn aktiv, <b>Num Lock</b> orange, wenn aus – immer, direkt in der Firmware.</p></div></div>
+          <label class="slider"><span>${tr('On lock / standby')}</span><select data-k="idle.lockMode">${opt('off', integ.idle.lockMode, tr('Light off'))}${opt('dim', integ.idle.lockMode, tr('Dim'))}${opt('none', integ.idle.lockMode, tr('Do nothing'))}</select></label>
+          <label class="slider"><span>${tr('After idling for')}</span><select data-k="idle.idleMin">${[[0, tr('never')], [1, tr('1 minute')], [5, tr('5 minutes')], [10, tr('10 minutes')], [15, tr('15 minutes')], [30, tr('30 minutes')], [60, tr('1 hour')]].map(([v, l]) => opt(v, integ.idle.idleMin, l)).join('')}</select></label>
+          <label class="slider"><span>${tr('Then')}</span><select data-k="idle.idleAction">${opt('dim', integ.idle.idleAction, tr('Dim'))}${opt('off', integ.idle.idleAction, tr('Light off'))}</select></label>
+          <label class="slider"><span>${tr('Dim level')} <b id="dimVal">${integ.idle.dimPct} %</b></span><input type="range" data-k="idle.dimPct" min="5" max="60" step="5" value="${integ.idle.dimPct}"></label></div></div>
+      <div class="card integ"><div class="ihead"><div class="iico">${icon('lightbulb', 20)}</div><div><h3>${tr('Key light test &amp; lock indicators')}</h3><p>${tr('Briefly shows a rainbow on the F row and number row. <b>Caps Lock</b> lights white when active, <b>Num Lock</b> orange when off – always, directly in the firmware.')}</p></div></div>
         <button class="btn" id="integTest">Anzeigen testen</button></div>
     </div>`;
   const els = buildKeyboard($('#kbMic'), (i) => { integ.mic.key = i; saveInteg(); mark(); }); const mark = () => els.forEach((e, i) => e.classList.toggle('sel', i === integ.mic.key)); refreshCaps(els); mark();
-  $('#integTest').onclick = () => { rt.testUntil = Date.now() + 2500; if ((state.fwDevice ?? 0) < 3) toast('Dafür ist Firmware v3 nötig.', true); };
+  $('#integTest').onclick = () => { rt.testUntil = Date.now() + 2500; if ((state.fwDevice ?? 0) < 3) toast(tr('This needs firmware v3.'), true); };
   $('#integFw')?.addEventListener('click', () => switchView('fw'));
   requestAnimationFrame(fitAll); updateIntegStatus();
 }

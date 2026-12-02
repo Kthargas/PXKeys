@@ -17,15 +17,21 @@ import { applyProfile, bindProfiles, onForeground, setAuto } from './ui/profiles
 import { bindRgbInputs, buildEffects } from './ui/rgb.js';
 import { initTitlebar } from './ui/settings.js';
 import { osDown } from './ui/test.js';
+import { getLocale, t } from './i18n.js';
 
+/** German ISO keycap labels: saved choice, else on for the German UI language only. */
+function initGermanLabels() {
+  const saved = localStorage.getItem('pxkeys.deLabels'), on = saved == null ? getLocale() === 'de' : saved === '1';
+  setGerman(on); $('#deToggle').checked = on;
+}
 // ---------- Start ----------
 function init() {
-  renderNav(); setGerman(true); initTitlebar();
+  renderNav(); initGermanLabels(); initTitlebar();
   view.keyEls = buildKeyboard($('#kbKeys'), selectKey); view.testEls = buildKeyboard($('#kbTest'), () => {}); view.homeEls = buildKeyboard($('#kbHome'), () => {});
   $('#kbHome').classList.add('glow'); $('#kbKeys').classList.add('glow'); $('#testTotal').textContent = LAYOUT_KEYS.length;
   $('#nav').addEventListener('click', (e) => { const b = e.target.closest('button'); if (b) switchView(b.dataset.view); });
   $('#sideProfile').onclick = () => { state.selProfile = state.activeId; switchView('profiles'); };
-  $('#deToggle').addEventListener('change', (e) => { setGerman(e.target.checked); refreshKeys(); refreshTestKeys(); renderGrid(); });
+  $('#deToggle').addEventListener('change', (e) => { localStorage.setItem('pxkeys.deLabels', e.target.checked ? '1' : '0'); setGerman(e.target.checked); refreshKeys(); refreshTestKeys(); renderGrid(); });
   $('#search').addEventListener('input', (e) => { state.query = e.target.value.trim(); renderTabs(); renderGrid(); });
   $('#testReset').onclick = () => { state.seen.clear(); osDown.clear(); $('#testCount').textContent = 0; view.testEls.forEach((e) => e.classList.remove('seen')); };
   $('#connectBtn').onclick = () => connect(true);
@@ -35,12 +41,12 @@ function init() {
   initFw(); bindIntegrations(); initIntegrations(); bindMacros();
   if (N) { N.onForeground(onForeground); N.fgCurrent().then((n) => { if (n) onForeground(n); }); }
   if (navigator.hid) {
-    navigator.hid.addEventListener('disconnect', (e) => { if (state.flashing) return; if (state.mode === 'live' && isViaDevice(e.device)) { state.via = null; state.mode = 'none'; toast('Tastatur getrennt', true); startDemo('die Tastatur wurde getrennt.'); } });
+    navigator.hid.addEventListener('disconnect', (e) => { if (state.flashing) return; if (state.mode === 'live' && isViaDevice(e.device)) { state.via = null; state.mode = 'none'; toast(t('Keyboard disconnected'), true); startDemo(t('The keyboard was disconnected.')); } });
     navigator.hid.addEventListener('connect', (e) => { if (!state.flashing && isViaDevice(e.device) && state.mode !== 'live') connect(false); });
   }
   maybeShowIntro();
   if (N && N.log) { window.addEventListener('error', (e) => N.log('error', `${e.message} @ ${e.filename}:${e.lineno}`)); window.addEventListener('unhandledrejection', (e) => N.log('error', 'Promise: ' + ((e.reason && e.reason.stack) || e.reason))); }
-  if (new URLSearchParams(location.search).get('demo')) startDemo('Demo gewünscht.'); else connect(false);
+  if (new URLSearchParams(location.search).get('demo')) startDemo(t('Demo requested.')); else connect(false);
 }
 init();
 window.__studio = state; window.__studioApi = { fg: onForeground, applyProfile, switchView, rt, integ, saveInteg, renderIntegrations, applyDim, mac, renderMacros };

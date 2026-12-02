@@ -1,11 +1,11 @@
-// Integrationen: berechnet, welche Tasten wie leuchten (reine Logik, ohne DOM und ohne Hardware).
+// Integrations: computes which keys light up how (pure logic, no DOM and no hardware).
 import { LAYOUT_KEYS } from './layout-data.js';
 import { DEFAULT_KEYMAP } from './default-keymap.js';
 
 const idxOf = (code) => DEFAULT_KEYMAP[0].indexOf(code);
 export const F_ROW = Array.from({ length: 12 }, (_, k) => idxOf(0x3a + k));             // F1 … F12
 export const NUM_ROW = Array.from({ length: 10 }, (_, k) => idxOf(k < 9 ? 0x1e + k : 0x27)); // 1 … 0
-export const DARK = [1, 1, 1]; // fast schwarz, überdeckt den Effekt (0,0,0 würde die Anzeige beenden)
+export const DARK = [1, 1, 1]; // almost black, covers the effect (0,0,0 would end the indicator)
 
 export const DEFAULTS = {
   mic: { on: false, key: 13, blink: true },
@@ -15,14 +15,14 @@ export const DEFAULTS = {
 };
 
 export function loadIntegrations(storage = globalThis.localStorage) {
-  let saved = {}; try { saved = JSON.parse(storage.getItem('gmmk2.integrations') || '{}'); } catch { /* Standard */ }
+  let saved = {}; try { saved = JSON.parse(storage.getItem('gmmk2.integrations') || '{}'); } catch { /* defaults */ }
   const out = {}; for (const k of Object.keys(DEFAULTS)) out[k] = { ...DEFAULTS[k], ...(saved[k] || {}) };
   return out;
 }
 export const saveIntegrations = (cfg, storage = globalThis.localStorage) => storage.setItem('gmmk2.integrations', JSON.stringify(cfg));
 
 const clamp = (v, a = 0, b = 1) => Math.max(a, Math.min(b, v));
-/** Grün (leer) → Gelb → Rot (voll). */
+/** Green (empty) → yellow → red (full). */
 export function levelColor(level) {
   const h = 120 * (1 - clamp(level)), f = (n) => { const k = (n + h / 60) % 6; return 1 - Math.max(0, Math.min(k, 4 - k, 1)); };
   return [Math.round(f(5) * 255), Math.round(f(3) * 255), Math.round(f(1) * 255)];
@@ -32,7 +32,7 @@ const rainbow = (i, n) => { const h = (i / n) * 300, f = (x) => { const k = (x +
 
 /**
  * ctx: { now, metrics:{cpu,ram,gpu}|null, audio:{vol,mute,micMute}|null, volUntil, testUntil, profileId, brightness (0-255) }
- * Rückgabe: Map<Tastenindex, [r,g,b]>. Reihenfolge der Ebenen: Auslastung < Mikrofon < Lautstärke < Test.
+ * Returns: Map<key index, [r,g,b]>. Layer order: load < microphone < volume < test.
  */
 export function composeIndicators(cfg, ctx) {
   const out = new Map(), bri = Math.max(0.35, (ctx.brightness ?? 255) / 255);
@@ -57,7 +57,7 @@ export function composeIndicators(cfg, ctx) {
   return out;
 }
 
-/** Unterschiede zwischen zwei Anzeigezuständen als Firmware-Einträge; full=true sendet alles (Auffrischung). */
+/** Differences between two indicator states as firmware entries; full=true sends everything (refresh). */
 export function diffEntries(prev, next, full = false) {
   const entries = [], same = (a, b) => a && b && a[0] === b[0] && a[1] === b[1] && a[2] === b[2];
   for (const [idx, c] of next) if (full || !same(prev.get(idx), c)) { const [row, col] = LAYOUT_KEYS[idx]; entries.push({ row, col, r: c[0], g: c[1], b: c[2] }); }
@@ -65,7 +65,7 @@ export function diffEntries(prev, next, full = false) {
   return entries;
 }
 
-/** Faktor für die Helligkeit (1 = normal, 0 = aus) bei Sperre/Leerlauf. */
+/** Brightness factor (1 = normal, 0 = off) while locked/idle. */
 export function dimFactor(cfg, { locked, idleSec }) {
   if (!cfg.idle.on) return 1;
   const dim = clamp(cfg.idle.dimPct / 100);

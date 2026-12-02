@@ -1,16 +1,17 @@
 import { $, esc, state } from './core.js';
 import { switchView } from './nav.js';
+import { t } from '../i18n.js';
 
-// ---------- Einführung beim ersten Start ----------
+// ---------- First-run introduction ----------
 const KEY = 'pxkeys.introDone';
 const STEPS = [
-  { t: 'Willkommen bei PXKeys', body: () => 'Deine Steuerzentrale für die Glorious GMMK2: Belegung ändern, Licht gestalten, Makros aufnehmen und alles automatisch an das Programm anpassen, das gerade im Vordergrund läuft.' },
-  { t: 'Deine Tastatur', body: () => {
-    if (state.mode === 'live') return `Verbunden. ${state.fwDevice != null && state.fwInfo && state.fwDevice < state.fwInfo.version ? 'Auf der Tastatur läuft noch eine ältere Firmware – im Bereich „Firmware“ kannst du sie mit einem Klick aktualisieren und bekommst alle neuen Funktionen.' : 'Die Firmware ist aktuell.'}`;
-    if (state.mode === 'demo') return 'Du siehst gerade den Demo-Modus mit einer simulierten Tastatur. Schließe die GMMK2 per USB an und klicke oben auf „Verbinden“.';
-    return 'Schließe die GMMK2 per USB an und klicke auf „Verbinden“. Für Makros, Schleifen, Basislicht und Effekte mit Tastendruck brauchst du einmalig die PXKeys-Firmware (Bereich „Firmware“) – das geht direkt in der App, ohne Terminal.'; } },
-  { t: 'Profile pro Programm', body: () => 'Lege Profile an und ordne ihnen Programme zu. Sobald ein Programm in den Vordergrund kommt, wechseln Licht und optional die Belegung von selbst. Welche Programme du zuletzt benutzt hast, siehst du direkt im Profil-Editor.' },
-  { t: 'Gut zu wissen', body: () => '<ul><li><kbd>Strg</kbd>+<kbd>K</kbd> öffnet die Schnellsuche für alles.</li><li><kbd>Strg</kbd>+<kbd>Z</kbd> macht Änderungen an der Belegung rückgängig.</li><li>Rechtsklick auf das PXKeys-Symbol im Infobereich: Profil wechseln, Helligkeit, Licht aus.</li><li>Unter „Sicherung“ exportierst du alles in eine Datei.</li></ul>' },
+  { t: t('Welcome to PXKeys'), body: () => t('Your control center for the Glorious GMMK2: change the layout, design the lighting, record macros and adapt everything automatically to the program that is in the foreground.') },
+  { t: t('Your keyboard'), body: () => {
+    if (state.mode === 'live') return t('Connected.') + ' ' + (state.fwDevice != null && state.fwInfo && state.fwDevice < state.fwInfo.version ? t('The keyboard still runs an older firmware – update it with one click in the “Firmware” section to get all the new features.') : t('The firmware is up to date.'));
+    if (state.mode === 'demo') return t('You are in demo mode with a simulated keyboard. Plug in the GMMK2 via USB and click “Connect”.');
+    return t('Plug in the GMMK2 via USB and click “Connect”. For macros, loops, base light and key-press effects you need the PXKeys firmware once (“Firmware” section) – it installs right from the app, no terminal needed.'); } },
+  { t: t('Profiles per program'), body: () => t('Create profiles and assign programs to them. As soon as a program comes to the foreground, lighting and optionally the layout switch by themselves. The programs you used most recently are listed right in the profile editor.') },
+  { t: t('Good to know'), body: () => '<ul><li>' + t('<kbd>Ctrl</kbd>+<kbd>K</kbd> opens the quick search for everything.') + '</li><li>' + t('<kbd>Ctrl</kbd>+<kbd>Z</kbd> undoes layout changes.') + '</li><li>' + t('Right-click the PXKeys icon in the tray: switch profile, brightness, light off.') + '</li><li>' + t('Under “Backup” you can export everything to a file.') + '</li></ul>' },
 ];
 let dlg = null;
 export function showIntro(startStep = 0) {
@@ -18,9 +19,9 @@ export function showIntro(startStep = 0) {
   let i = startStep;
   const draw = () => {
     const s = STEPS[i], last = i === STEPS.length - 1;
-    dlg.innerHTML = `<div class="intro"><div class="intro-step">Schritt ${i + 1} von ${STEPS.length}</div><h3>${esc(s.t)}</h3><div class="intro-body">${s.body()}</div>
+    dlg.innerHTML = `<div class="intro"><div class="intro-step">${t('Step {i} of {n}', { i: i + 1, n: STEPS.length })}</div><h3>${esc(s.t)}</h3><div class="intro-body">${s.body()}</div>
       <div class="intro-dots">${STEPS.map((_, k) => `<span class="${k === i ? 'on' : ''}"></span>`).join('')}</div>
-      <div class="dlg-actions">${last ? "" : '<button class="btn" data-a="skip">Überspringen</button>'}<span style="flex:1"></span>${i ? '<button class="btn" data-a="back">Zurück</button>' : ''}<button class="btn primary" data-a="next">${last ? 'Los geht’s' : 'Weiter'}</button></div></div>`;
+      <div class="dlg-actions">${last ? "" : `<button class="btn" data-a="skip">${t('Skip')}</button>`}<span style="flex:1"></span>${i ? `<button class="btn" data-a="back">${t('Back')}</button>` : ''}<button class="btn primary" data-a="next">${last ? t('Let’s go') : t('Next')}</button></div></div>`;
   };
   dlg.onclick = (e) => {
     const a = e.target.closest('button')?.dataset.a; if (!a) return;

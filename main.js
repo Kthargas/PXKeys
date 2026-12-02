@@ -1,4 +1,4 @@
-// Electron-Hauptprozess: Fenster, WebHID-Freigabe und Firmware-Flash (WB32-DFU)
+// Electron main process: window, WebHID permission and firmware flashing (WB32-DFU)
 const { app, BrowserWindow, session, Menu, ipcMain, Tray, nativeImage, nativeTheme, powerMonitor, screen, dialog } = require('electron');
 const { trayImage } = require('./tray-icons');
 const os = require('os');
@@ -9,7 +9,7 @@ const path = require('path');
 const VID = 0x320f;            // Glorious
 const VIA_USAGE_PAGE = 0xff60; // QMK Raw HID
 
-// ---------- Firmware-Flash ----------
+// ---------- Firmware flash ----------
 const res = (...p) => path.join(app.isPackaged ? process.resourcesPath : __dirname, 'resources', ...p);
 const TOOL = () => res('tools', 'wb32-dfu-updater_cli.exe');
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
@@ -28,7 +28,7 @@ const dfuPresent = async () => (await runTool(['-l'])).out.includes('Found DFU')
 
 function manifest() {
   const m = JSON.parse(fs.readFileSync(res('firmware', 'manifest.json'), 'utf8'));
-  const bin = res('firmware', path.basename(m.file)); // nur Dateien aus dem Programmordner
+  const bin = res('firmware', path.basename(m.file)); // only files from the program folder
   return { ...m, bin, size: fs.existsSync(bin) ? fs.statSync(bin).size : 0 };
 }
 
@@ -39,38 +39,38 @@ ipcMain.handle('fw:info', () => {
 });
 ipcMain.handle('fw:dfu', () => dfuPresent());
 ipcMain.handle('fw:flash', async (event, opts = {}) => {
-  if (flashing) return { ok: false, error: 'Es läuft bereits ein Flash-Vorgang.' };
+  if (flashing) return { ok: false, error: 'A flash is already in progress.' };
   flashing = true;
   const send = (stage, text = '') => { if (!event.sender.isDestroyed()) event.sender.send('fw:progress', { stage, text }); };
   try {
     const m = manifest();
-    if (!fs.existsSync(TOOL())) return { ok: false, error: 'Flash-Werkzeug fehlt (resources/tools).' };
-    if (m.size < 4096 || m.size > 120 * 1024) return { ok: false, error: 'Firmware-Datei ist ungültig.' };
+    if (!fs.existsSync(TOOL())) return { ok: false, error: 'Flash tool is missing (resources/tools).' };
+    if (m.size < 4096 || m.size > 120 * 1024) return { ok: false, error: 'The firmware file is invalid.' };
 
     send('waiting');
     const deadline = Date.now() + (opts.timeoutMs || 90000);
     while (!(await dfuPresent())) {
-      if (Date.now() > deadline) return { ok: false, error: 'Die Tastatur ist nicht im Flash-Modus angekommen.' };
+      if (Date.now() > deadline) return { ok: false, error: 'The keyboard did not enter flash mode.' };
       await sleep(500);
     }
     send('writing');
     const w = await runTool(['-D', m.bin], (t) => send('log', t));
-    if (w.code !== 0 || !w.out.includes('Download completed')) return { ok: false, error: 'Schreiben fehlgeschlagen. Die Tastatur bleibt im Flash-Modus – Vorgang einfach wiederholen.\n' + w.out };
+    if (w.code !== 0 || !w.out.includes('Download completed')) return { ok: false, error: 'Writing failed. The keyboard stays in flash mode – simply repeat the process.\n' + w.out };
     send('reset');
     const r = await runTool(['-R'], (t) => send('log', t));
-    if (r.code !== 0) return { ok: false, error: 'Neustart der Tastatur fehlgeschlagen. USB-Kabel neu einstecken.\n' + r.out };
+    if (r.code !== 0) return { ok: false, error: 'Restarting the keyboard failed. Replug the USB cable.\n' + r.out };
     return { ok: true };
   } catch (e) {
     return { ok: false, error: String(e) };
   } finally { flashing = false; }
 });
 
-// ---------- Einstellungen ----------
+// ---------- Settings ----------
 const settingsFile = () => path.join(app.getPath('userData'), 'settings.json');
 const DEFAULTS = { closeToTray: true, autostart: false, startHidden: false };
 let settings = { ...DEFAULTS };
-const loadSettings = () => { try { settings = { ...DEFAULTS, ...JSON.parse(fs.readFileSync(settingsFile(), 'utf8')) }; } catch { /* Standard */ } };
-const saveSettings = () => { try { fs.writeFileSync(settingsFile(), JSON.stringify(settings, null, 2)); } catch { /* ignorieren */ } };
+const loadSettings = () => { try { settings = { ...DEFAULTS, ...JSON.parse(fs.readFileSync(settingsFile(), 'utf8')) }; } catch { /* defaults */ } };
+const saveSettings = () => { try { fs.writeFileSync(settingsFile(), JSON.stringify(settings, null, 2)); } catch { /* ignore */ } };
 const applyAutostart = () => { if (app.isPackaged) app.setLoginItemSettings({ openAtLogin: !!settings.autostart, args: ['--hidden'] }); };
 ipcMain.handle('settings:get', () => settings);
 ipcMain.handle('settings:set', (_e, patch) => {
@@ -78,7 +78,7 @@ ipcMain.handle('settings:set', (_e, patch) => {
   saveSettings(); applyAutostart(); return settings;
 });
 
-// ---------- Aktives Programm erkennen (Windows) ----------
+// ---------- Detect the active program (Windows) ----------
 let fgProc = null, lastFg = '';
 function startForegroundWatcher() {
   if (process.platform !== 'win32' || fgProc) return;
@@ -103,7 +103,7 @@ ipcMain.handle('proc:list', () => new Promise((resolve) => {
   p.on('close', () => { try { const j = JSON.parse(out); resolve((Array.isArray(j) ? j : [j]).map((x) => ({ name: String(x.ProcessName).toLowerCase(), title: x.MainWindowTitle }))); } catch { resolve([]); } });
 }));
 
-// ---------- Integrationen: Audio, Auslastung, Energiezustand ----------
+// ---------- Integrations: audio, load, power state ----------
 const broadcast = (ch, payload) => { for (const w of BrowserWindow.getAllWindows()) if (!w.isDestroyed()) w.webContents.send(ch, payload); };
 
 let audioProc = null;
@@ -114,11 +114,11 @@ function startAudio() {
   let buf = '';
   audioProc.stdout.on('data', (d) => {
     buf += d.toString(); let i;
-    while ((i = buf.indexOf('\n')) >= 0) { const line = buf.slice(0, i).trim(); buf = buf.slice(i + 1); try { broadcast('audio:state', JSON.parse(line)); } catch { /* unvollständige Zeile */ } }
+    while ((i = buf.indexOf('\n')) >= 0) { const line = buf.slice(0, i).trim(); buf = buf.slice(i + 1); try { broadcast('audio:state', JSON.parse(line)); } catch { /* incomplete line */ } }
   });
   audioProc.on('exit', () => { audioProc = null; });
 }
-function stopAudio() { if (audioProc) { try { audioProc.kill(); } catch { /* egal */ } audioProc = null; } }
+function stopAudio() { if (audioProc) { try { audioProc.kill(); } catch { /* ignore */ } audioProc = null; } }
 
 let metricsTimer = null, lastCpu = null, gpuTick = 0, gpuValue = null, gpuAvailable = true;
 const cpuTimes = () => os.cpus().reduce((a, c) => { const t = c.times; a.idle += t.idle; a.total += t.user + t.nice + t.sys + t.idle + t.irq; return a; }, { idle: 0, total: 0 });
@@ -154,12 +154,12 @@ ipcMain.handle('integrations:need', (_e, need = {}) => {
   return { gpu: gpuAvailable };
 });
 
-// ---------- Fenster & Tray ----------
+// ---------- Window & tray ----------
 let win = null, tray = null, quitting = false, trayProfile = '';
 const iconFile = (n) => nativeImage.createFromPath(res(n));
 
 function showWindow() { if (!win || win.isDestroyed()) createWindow(); else { if (win.isMinimized()) win.restore(); win.show(); win.focus(); } }
-async function updateTrayIcon() { try { if (tray) tray.setImage(await trayImage(res())); } catch { /* Icon bleibt, wie es ist */ } }
+async function updateTrayIcon() { try { if (tray) tray.setImage(await trayImage(res())); } catch { /* keep the icon as it is */ } }
 function buildTray() {
   if (tray) return;
   tray = new Tray(nativeImage.createEmpty()); updateTrayIcon(); nativeTheme.on('updated', updateTrayIcon);
@@ -170,16 +170,16 @@ let trayInfo = null;
 const sendAction = (a) => { if (win && !win.isDestroyed()) win.webContents.send('tray:action', a); };
 function refreshTray() {
   if (!tray) return;
-  const t = trayInfo, tpl = [{ label: 'PXKeys öffnen', click: showWindow }, { type: 'separator' }];
+  const t = trayInfo, L = { open: 'Open PXKeys', profile: 'Profile', auto: 'Switch automatically by program', brightness: 'Brightness', light: 'Lighting on/off', active: 'Active profile: {name}', none: 'No profile active', quit: 'Quit', ...(t && t.labels) }, tpl = [{ label: L.open, click: showWindow }, { type: 'separator' }];
   if (t && t.profiles && t.profiles.length) {
-    tpl.push({ label: 'Profil', enabled: false });
+    tpl.push({ label: L.profile, enabled: false });
     for (const p of t.profiles) tpl.push({ label: p.name, type: 'radio', checked: p.id === t.activeId, enabled: t.connected, click: () => sendAction({ t: 'profile', id: p.id }) });
     tpl.push({ type: 'separator' });
-    tpl.push({ label: 'Automatisch nach Programm wechseln', type: 'checkbox', checked: !!t.auto, click: () => sendAction({ t: 'auto' }) });
-    tpl.push({ label: 'Helligkeit', enabled: t.connected, submenu: [100, 75, 50, 25].map((v) => ({ label: `${v} %`, type: 'radio', checked: t.brightness != null && Math.abs(t.brightness - v) < 6, click: () => sendAction({ t: 'bri', v }) })) });
-    tpl.push({ label: 'Beleuchtung an/aus', enabled: t.connected, click: () => sendAction({ t: 'light' }) });
-  } else tpl.push({ label: trayProfile ? `Aktives Profil: ${trayProfile}` : 'Kein Profil aktiv', enabled: false });
-  tpl.push({ type: 'separator' }, { label: 'Beenden', click: () => { quitting = true; app.quit(); } });
+    tpl.push({ label: L.auto, type: 'checkbox', checked: !!t.auto, click: () => sendAction({ t: 'auto' }) });
+    tpl.push({ label: L.brightness, enabled: t.connected, submenu: [100, 75, 50, 25].map((v) => ({ label: `${v} %`, type: 'radio', checked: t.brightness != null && Math.abs(t.brightness - v) < 6, click: () => sendAction({ t: 'bri', v }) })) });
+    tpl.push({ label: L.light, enabled: t.connected, click: () => sendAction({ t: 'light' }) });
+  } else tpl.push({ label: trayProfile ? L.active.replace('{name}', trayProfile) : L.none, enabled: false });
+  tpl.push({ type: 'separator' }, { label: L.quit, click: () => { quitting = true; app.quit(); } });
   tray.setContextMenu(Menu.buildFromTemplate(tpl));
   tray.setToolTip(trayProfile ? `PXKeys – ${trayProfile}` : 'PXKeys');
 }
@@ -187,7 +187,7 @@ ipcMain.on('tray:profile', (_e, name) => { trayProfile = String(name || ''); ref
 ipcMain.on('tray:state', (_e, s) => { trayInfo = s && typeof s === 'object' ? s : null; refreshTray(); });
 ipcMain.on('app:show', showWindow);
 
-// Fenstergröße und -position merken (nur wenn der gespeicherte Ausschnitt noch auf einem Bildschirm liegt)
+// Remember window size and position (only if the saved area is still on a screen)
 const winStateFile = () => path.join(app.getPath('userData'), 'window.json');
 function loadWinState() {
   try {
@@ -199,24 +199,35 @@ function loadWinState() {
 let winSaveTimer = null;
 function saveWinState() {
   if (!win || win.isDestroyed()) return; clearTimeout(winSaveTimer);
-  winSaveTimer = setTimeout(() => { try { const b = win.isMaximized() || win.isMinimized() ? (win.getNormalBounds ? win.getNormalBounds() : win.getBounds()) : win.getBounds(); fs.writeFileSync(winStateFile(), JSON.stringify({ ...b, maximized: win.isMaximized() })); } catch { /* egal */ } }, 400);
+  winSaveTimer = setTimeout(() => { try { const b = win.isMaximized() || win.isMinimized() ? (win.getNormalBounds ? win.getNormalBounds() : win.getBounds()) : win.getBounds(); fs.writeFileSync(winStateFile(), JSON.stringify({ ...b, maximized: win.isMaximized() })); } catch { /* ignore */ } }, 400);
 }
 
-// Fenster-Knöpfe der eigenen Titelleiste
+// Buttons of the custom title bar
 ipcMain.on('win:minimize', (e) => BrowserWindow.fromWebContents(e.sender)?.minimize());
 ipcMain.on('win:toggleMaximize', (e) => { const w = BrowserWindow.fromWebContents(e.sender); if (w) (w.isMaximized() ? w.unmaximize() : w.maximize()); });
 ipcMain.on('win:close', (e) => BrowserWindow.fromWebContents(e.sender)?.close());
 ipcMain.handle('win:isMaximized', (e) => !!BrowserWindow.fromWebContents(e.sender)?.isMaximized());
+ipcMain.on('app:locale', (e) => { e.returnValue = app.getLocale(); });
+// Language chosen in the installer (NSIS writes the Windows LCID to the registry); only read once on first start
+ipcMain.on('app:installerLocale', (e) => {
+  e.returnValue = '';
+  if (process.platform !== 'win32') return;
+  try {
+    const out = require('child_process').execFileSync('reg', ['query', 'HKCU\\Software\\PXKeys', '/v', 'InstallerLanguage'], { encoding: 'utf8', windowsHide: true, timeout: 3000 });
+    const m = /InstallerLanguage\s+REG_SZ\s+(\d+)/.exec(out); if (m) e.returnValue = LCID[+m[1]] || '';
+  } catch { /* not installed via the installer */ }
+});
+const LCID = { 1033: 'en', 1031: 'de', 1036: 'fr', 3082: 'es', 1040: 'it', 1046: 'pt-BR', 1043: 'nl', 1045: 'pl', 1049: 'ru', 1041: 'ja', 1042: 'ko', 2052: 'zh-CN' };
 ipcMain.handle('app:info', () => ({ version: app.getVersion(), packaged: app.isPackaged }));
 
-// ---------- Protokoll & Diagnose ----------
+// ---------- Log & diagnostics ----------
 const logFile = () => path.join(app.getPath('userData'), 'logs', 'pxkeys.log');
 function log(level, msg) {
   try {
     const f = logFile(); fs.mkdirSync(path.dirname(f), { recursive: true });
-    try { if (fs.statSync(f).size > 400 * 1024) fs.renameSync(f, f + '.old'); } catch { /* noch keine Datei */ }
+    try { if (fs.statSync(f).size > 400 * 1024) fs.renameSync(f, f + '.old'); } catch { /* no file yet */ }
     fs.appendFileSync(f, `${new Date().toISOString()} [${level}] ${String(msg).slice(0, 2000)}\n`);
-  } catch { /* Protokoll darf nie stören */ }
+  } catch { /* logging must never interfere */ }
 }
 process.on('uncaughtException', (e) => log('main-error', e && e.stack || e));
 process.on('unhandledRejection', (e) => log('main-rejection', e && e.stack || e));
@@ -224,14 +235,14 @@ ipcMain.on('log:write', (_e, level, msg) => log(['info', 'warn', 'error'].includ
 const readTail = (f, n) => { try { return fs.readFileSync(f, 'utf8').split('\n').slice(-n).join('\n'); } catch { return ''; } };
 ipcMain.handle('diag:export', async (_e, snap) => {
   const lines = [
-    '=== PXKeys Diagnose ===', `Erstellt: ${new Date().toISOString()}`,
-    `PXKeys: ${app.getVersion()} (${app.isPackaged ? 'installiert' : 'Entwicklung'})`,
+    '=== PXKeys diagnostics ===', `Created: ${new Date().toISOString()}`,
+    `PXKeys: ${app.getVersion()} (${app.isPackaged ? 'installed' : 'development'})`,
     `Electron: ${process.versions.electron} · Chromium: ${process.versions.chrome} · Node: ${process.versions.node}`,
     `System: ${os.type()} ${os.release()} ${os.arch()} · RAM ${Math.round(os.totalmem() / 1048576)} MB`,
-    `Einstellungen: ${JSON.stringify(settings)}`, '', '--- Zustand der Oberfläche (ohne Profilinhalte) ---', JSON.stringify(snap || {}, null, 1), '',
-    '--- Protokoll (letzte 200 Zeilen) ---', readTail(logFile(), 200) || '(leer)', '',
+    `Settings: ${JSON.stringify(settings)}`, '', '--- UI state (without profile contents) ---', JSON.stringify(snap || {}, null, 1), '',
+    '--- Log (last 200 lines) ---', readTail(logFile(), 200) || '(empty)', '',
   ];
-  const r = await dialog.showSaveDialog(win && !win.isDestroyed() ? win : undefined, { title: 'Diagnose speichern', defaultPath: `pxkeys-diagnose-${new Date().toISOString().slice(0, 10)}.txt`, filters: [{ name: 'Textdatei', extensions: ['txt'] }] });
+  const r = await dialog.showSaveDialog(win && !win.isDestroyed() ? win : undefined, { title: 'Save diagnostics', defaultPath: `pxkeys-diagnostics-${new Date().toISOString().slice(0, 10)}.txt`, filters: [{ name: 'Text file', extensions: ['txt'] }] });
   if (r.canceled || !r.filePath) return { ok: false };
   fs.writeFileSync(r.filePath, lines.join('\n'), 'utf8'); return { ok: true, path: r.filePath };
 });
@@ -241,7 +252,7 @@ function createWindow() {
   const ws = loadWinState();
   win = new BrowserWindow({
     width: ws.width || 1320, height: ws.height || 860, x: ws.x, y: ws.y, minWidth: 1120, minHeight: 720, show: false,
-    frame: false, hasShadow: true, // eigene Titelleiste statt des Windows-Rahmens
+    frame: false, hasShadow: true, // custom title bar instead of the Windows frame
     backgroundColor: '#07090d', title: 'PXKeys', autoHideMenuBar: true, icon: iconFile('icon.png'),
     webPreferences: { contextIsolation: true, nodeIntegration: false, sandbox: true, preload: path.join(__dirname, 'preload.js'), backgroundThrottling: false },
   });
@@ -274,6 +285,6 @@ if (!app.requestSingleInstanceLock()) { app.quit(); } else {
     require('./updater').init(() => win, log);
     app.on('activate', showWindow);
   });
-  app.on('before-quit', () => { quitting = true; stopAudio(); stopMetrics(); stopPower(); if (fgProc) { try { fgProc.kill(); } catch { /* egal */ } } });
+  app.on('before-quit', () => { quitting = true; stopAudio(); stopMetrics(); stopPower(); if (fgProc) { try { fgProc.kill(); } catch { /* ignore */ } } });
   app.on('window-all-closed', () => { if (quitting) app.quit(); });
 }

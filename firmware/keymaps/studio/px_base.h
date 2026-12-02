@@ -2,18 +2,18 @@
 #include <stdbool.h>
 #include <stdint.h>
 
-/* Basislicht für die PXKeys-Effekte "Basis + …": leuchtet dauerhaft, die Reaktion auf Tastendrücke kommt darüber. */
+/* Base light for the PXKeys effects "Base + …": shines permanently, the reaction to key presses comes on top. */
 typedef struct {
     bool    on;
-    uint8_t h, s, v; // Farbe; v = Helligkeit relativ zur globalen Helligkeit
+    uint8_t h, s, v; // color; v = brightness relative to the global brightness
 } px_base_t;
 
 extern px_base_t px_base;
 
-/* Heatmap: Wärme je LED (0..255), wird bei Tastendrücken erhöht und kühlt ab (keymap.c) */
+/* Heatmap: heat per LED (0..255), raised on key presses and cooling down (keymap.c) */
 extern uint8_t px_heat[];
 
-/* Eigene Farben pro Taste: 8 Farben (RGB565) + Palettenplatz je LED (0..7), gültig wenn px_pk_valid */
+/* Custom colors per key: 8 colors (RGB565) + palette slot per LED (0..7), valid when px_pk_valid */
 extern bool     px_pk_valid;
 extern uint16_t px_pk_pal[8];
 extern uint8_t  px_pk_led[];

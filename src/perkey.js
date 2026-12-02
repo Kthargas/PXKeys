@@ -1,4 +1,4 @@
-// Eigene Farben pro Taste (Firmware v7+): 8 Paletten-Farben + ein Palettenplatz je Matrixposition (Zeile*8 + Spalte).
+// Custom colors per key (firmware v7+): 8 palette colors + one palette slot per matrix position (row*8 + column).
 import { LAYOUT_KEYS, MATRIX_COLS } from './layout-data.js';
 
 export const PK_SLOTS = 8;
@@ -17,14 +17,14 @@ const clamp = (n, a, b) => Math.max(a, Math.min(b, n));
 export function hexToRgb(h) { const m = /^#?([0-9a-f]{6})$/i.exec(String(h)); const v = m ? parseInt(m[1], 16) : 0; return [(v >> 16) & 255, (v >> 8) & 255, v & 255]; }
 export const rgbToHex = ([r, g, b]) => '#' + [r, g, b].map((x) => clamp(Math.round(x), 0, 255).toString(16).padStart(2, '0')).join('');
 
-/** RGB565 wie in der Firmware (Rot 5, Grün 6, Blau 5 Bit). */
+/** RGB565 as in the firmware (red 5, green 6, blue 5 bits). */
 export function hexTo565(h) { const [r, g, b] = hexToRgb(h); return ((r >> 3) << 11) | ((g >> 2) << 5) | (b >> 3); }
 export function rgb565ToHex(v) {
   const r = (v >> 11) & 31, g = (v >> 5) & 63, b = v & 31;
   return rgbToHex([(r << 3) | (r >> 2), (g << 2) | (g >> 4), (b << 3) | (b >> 2)]);
 }
 
-/** 3 Bit je Position, niederwertiges Bit zuerst – so liest es die Firmware. */
+/** 3 bits per position, least significant bit first – the way the firmware reads it. */
 export function packMap(map) {
   const out = new Uint8Array(PK_MAP_BYTES);
   for (let i = 0; i < PK_POSITIONS; i++) { const v = (map[i] || 0) & 7; for (let k = 0; k < 3; k++) if ((v >> k) & 1) { const b = i * 3 + k; out[b >> 3] |= 1 << (b & 7); } }
@@ -36,7 +36,7 @@ export function unpackMap(bytes) {
   return map;
 }
 
-/** Prüft/ergänzt gespeicherte Daten (Profile, Import) – liefert immer ein gültiges Objekt. */
+/** Validates/completes stored data (profiles, import) – always returns a valid object. */
 export function normalizePerKey(pk) {
   const d = defaultPerKey(); if (!pk || typeof pk !== 'object') return d;
   const pal = Array.isArray(pk.pal) ? pk.pal.slice(0, PK_SLOTS).map((h, i) => (/^#[0-9a-f]{6}$/i.test(h) ? h.toLowerCase() : d.pal[i])) : d.pal;
@@ -44,5 +44,5 @@ export function normalizePerKey(pk) {
   const map = Array.from({ length: PK_POSITIONS }, (_, i) => (Number.isInteger(pk.map?.[i]) ? pk.map[i] & 7 : 0));
   return { pal, map };
 }
-/** Farbe der Taste (Layout-Index) als Hex. */
+/** Color of the key (layout index) as hex. */
 export const keyColor = (pk, i) => pk.pal[pk.map[matrixIndex(i)] & 7];

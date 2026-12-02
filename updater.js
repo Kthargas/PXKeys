@@ -1,4 +1,4 @@
-// Automatische Updates über GitHub Releases (electron-updater).
+// Automatic updates via GitHub Releases (electron-updater).
 // Ohne eingerichtete Release-Quelle (build.publish in package.json) bleibt alles ruhig: Status "unconfigured".
 const { app, ipcMain } = require('electron');
 const fs = require('fs');
@@ -30,7 +30,7 @@ function init(getWin, log) {
   ipcMain.handle('update:check', async () => { if (reason()) return { ...state, unavailable: reason() }; try { await load().checkForUpdates(); } catch (e) { set({ status: 'error', error: String(e.message || e).split('\n')[0].slice(0, 200) }); } return state; });
   ipcMain.handle('update:download', async () => { if (reason() || state.status !== 'available') return state; try { await load().downloadUpdate(); } catch (e) { set({ status: 'error', error: String(e.message || e).split('\n')[0].slice(0, 200) }); } return state; });
   ipcMain.handle('update:install', () => { if (state.status === 'ready') { setImmediate(() => load().quitAndInstall(false, true)); } });
-  // Beim Start leise im Hintergrund nachsehen (nur wenn eingerichtet)
+  // On start, quietly check in the background (only if configured)
   setTimeout(() => { if (!reason()) load().checkForUpdates().catch(() => {}); }, 15000);
 }
 module.exports = { init };

@@ -1,5 +1,5 @@
-# VIA-Protokoll (Raw-HID) – darüber spricht die GMMK2 Studio App mit der Tastatur
+# VIA protocol (raw HID) – this is how the PXKeys app talks to the keyboard
 VIA_ENABLE = yes
 
-# PXKeys: eigene Effekte mit Basislicht (rgb_matrix_user.inc)
+# PXKeys: custom effects with base light (rgb_matrix_user.inc)
 RGB_MATRIX_CUSTOM_USER = yes

@@ -2,7 +2,7 @@ import { LAYOUT_KEYS } from '../layout-data.js';
 import { $$, sleep, state, view } from './core.js';
 import { refreshCaps, refreshKeys, refreshLayerBar } from './keyboard.js';
 
-// ---------- Layer live anzeigen: Fn (oder jede „Layer halten“-Taste) gedrückt -> Vorschau zeigt diesen Layer ----------
+// ---------- Live layer display: Fn (or any “hold layer” key) pressed -> the preview shows that layer ----------
 let layerPolling = false;
 function applyLiveLayer(n) {
   if (n === state.liveLayer) return; state.liveLayer = n;

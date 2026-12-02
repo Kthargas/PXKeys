@@ -1,5 +1,5 @@
-# Baut PXKeys und veröffentlicht es als GitHub-Release (inkl. automatischer Updates).
-# Auslöser: ein Tag wie v0.9.0  →  git tag v0.9.0 && git push origin v0.9.0
+# Builds PXKeys and publishes it as a GitHub release (including automatic updates).
+# Trigger: a tag like v0.9.0  →  git tag v0.9.0 && git push origin v0.9.0
 name: Release
 on:
   push:
@@ -10,7 +10,7 @@ jobs:
   windows:
     runs-on: windows-latest
     steps:
-      # Das Repository nutzt SHA-256-Objekte, die actions/checkout (noch) nicht kann – deshalb von Hand.
+      # The repository uses SHA-256 objects, which actions/checkout cannot handle (yet) – so check out by hand.
       - name: Quellcode holen
         shell: bash
         run: |
@@ -23,10 +23,10 @@ jobs:
       - run: npm ci
       - run: npm run lint
       - run: npm test
-      - name: Bauen und veröffentlichen
+      - name: Build and publish
         run: npx electron-builder --win nsis portable --publish always
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-          # Optional – nur wenn du ein Code-Signing-Zertifikat (.pfx) hast, siehe docs/RELEASE.md:
+          # Optional – only if you have a code-signing certificate (.pfx), see docs/RELEASE.md:
           CSC_LINK: ${{ secrets.CSC_LINK }}
           CSC_KEY_PASSWORD: ${{ secrets.CSC_KEY_PASSWORD }}

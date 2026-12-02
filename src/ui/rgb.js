@@ -6,15 +6,16 @@ import { RGB_VALUE } from '../via.js';
 import { $, $$, activeProfile, clone, deg, guard, saveProf, state, toast, view } from './core.js';
 import { rt } from './integrations-ui.js';
 import { renderProfList } from './profiles-ui.js';
+import { t } from '../i18n.js';
 
-// ---------- Beleuchtung ----------
+// ---------- Lighting ----------
 let rgbPending = {}, rgbTimer, persistTimer;
 function rgbSend(id, ...vals) {
   rgbPending[id] = vals; clearTimeout(rgbTimer);
   rgbTimer = setTimeout(guard(async () => { const p = rgbPending; rgbPending = {}; for (const [k, v] of Object.entries(p)) await state.via.rgbSet(+k, ...v); }), 30);
   clearTimeout(persistTimer); persistTimer = setTimeout(persistActiveRgb, 500);
 }
-/** Manuelle Licht-Änderungen gehören zum aktiven Profil. Beim Standardprofil zusätzlich dauerhaft in die Tastatur. */
+/** Manual lighting changes belong to the active profile. For the default profile they are also saved permanently to the keyboard. */
 const persistActiveRgb = guard(async () => {
   const p = activeProfile(); if (!p || !state.rgb) return;
   p.rgb = clone(state.rgb); saveProf();
@@ -35,7 +36,7 @@ export function refreshRgb() {
   $('#homeBri').value = r.brightness; $('#homeSpd').value = r.speed;
   $('#homeBriVal').textContent = Math.round(r.brightness / 2.55) + ' %'; $('#homeSpdVal').textContent = Math.round(r.speed / 2.55) + ' %';
   refreshBase();
-  const p = activeProfile(); $('#view-rgb .head p').textContent = p ? `Änderungen gelten für das Profil „${p.name}“${p.isDefault ? ' und werden dauerhaft in der Tastatur gespeichert' : ''}.` : '';
+  const p = activeProfile(); $('#view-rgb .head p').textContent = p ? (p.isDefault ? t('Changes apply to the profile “{name}” and are saved permanently on the keyboard.', { name: p.name }) : t('Changes apply to the profile “{name}”.', { name: p.name })) : '';
 }
 export const baseOk = () => (state.fwDevice ?? 0) >= 4;
 export const perKeyOk = () => (state.fwDevice ?? 0) >= 7;
@@ -46,7 +47,7 @@ export function buildEffects() {
   const box = $('#fxList'); box.innerHTML = '';
   for (const [g, name] of Object.entries(EFFECT_GROUPS)) {
     const h = document.createElement('h4'); h.textContent = name; const w = document.createElement('div'); w.className = 'fx';
-    RGB_EFFECTS.forEach(([label, grp], id) => { if (grp !== g) return; const b = document.createElement('button'); b.className = 'chip'; b.dataset.id = id; b.textContent = label; b.onclick = () => setEffect(id); if (state.mode === 'live' && (state.fwDevice ?? 0) < effectMinFw(id)) { b.disabled = true; b.title = `Dafür ist Firmware v${effectMinFw(id)} nötig (Bereich „Firmware“).`; } w.append(b); });
+    RGB_EFFECTS.forEach(([label, grp], id) => { if (grp !== g) return; const b = document.createElement('button'); b.className = 'chip'; b.dataset.id = id; b.textContent = label; b.onclick = () => setEffect(id); if (state.mode === 'live' && (state.fwDevice ?? 0) < effectMinFw(id)) { b.disabled = true; b.title = t('This needs firmware v{v} (“Firmware” section).', { v: effectMinFw(id) }); } w.append(b); });
     box.append(h, w);
   }
 }
@@ -60,7 +61,7 @@ export function bindRgbInputs() {
   const bb = (id, key) => $(id).addEventListener('input', (e) => { const b = (state.rgb.base = state.rgb.base || { ...DEFAULT_BASE }); b[key] = key === 'on' ? e.target.checked : +e.target.value; baseSend(); refreshRgb(); });
   bb('#baseOn', 'on'); bb('#baseHue', 'h'); bb('#baseSat', 's'); bb('#baseVal', 'v');
 }
-/** Basislicht an die Tastatur schicken (gebündelt, weil jede Änderung im Tastatur-Speicher landet) und beim aktiven Profil merken. */
+/** Send the base light to the keyboard (batched, because every change lands in the keyboard memory) and remember it in the active profile. */
 function baseSend() {
   clearTimeout(state.baseTimer); state.baseTimer = setTimeout(guard(async () => { const b = state.rgb.base; if (!state.via || !b || !baseOk() && state.mode !== 'demo') return; state.lastBaseSent = JSON.stringify(b); await state.via.baseSet(b); }), 300);
   clearTimeout(persistTimer); persistTimer = setTimeout(persistActiveRgb, 700);
@@ -73,7 +74,7 @@ function refreshBase() {
   $('#vBaseHue').textContent = Math.round(deg(b.h)) + '°'; $('#vBaseSat').textContent = Math.round(b.s / 2.55) + ' %'; $('#vBaseVal').textContent = Math.round(b.v / 2.55) + ' %';
   $('#baseSat').style.setProperty('--sat-col', hsvCss(deg(b.h), 1, 1)); box.classList.toggle('off', !b.on);
 }
-export const saveRgbPermanently = guard(async () => { await state.via.rgbSave(); toast(state.mode === 'demo' ? 'Demo: Beleuchtung „gespeichert“' : 'Beleuchtung dauerhaft auf der Tastatur gespeichert'); });
+export const saveRgbPermanently = guard(async () => { await state.via.rgbSave(); toast(state.mode === 'demo' ? t('Demo: lighting “saved”') : t('Lighting saved permanently on the keyboard')); });
 export async function applyRgb(p) {
   Object.assign(state.rgb, { effect: p.effect, brightness: p.brightness, speed: p.speed, hue: p.hue, sat: p.sat });
   const v = state.via; await v.rgbSet(RGB_VALUE.EFFECT, p.effect); await v.rgbSet(RGB_VALUE.BRIGHTNESS, p.brightness);

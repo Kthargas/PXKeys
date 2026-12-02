@@ -1,22 +1,22 @@
 #pragma once
 
-/* Anzahl der Layer, die zur Laufzeit per App editierbar sind.
- * Der Tastatur-EEPROM ist klein (wear-leveling, 2 KB Backing) – 3 Layer passen sicher.
- * Wenn der Build mit mehr Layern funktioniert, kannst du das erhöhen
- * (und LAYER_COUNT in src/config.js der App mit anpassen). */
+/* Number of layers that can be edited at runtime via the app.
+ * The keyboard EEPROM is small (wear leveling, 2 KB backing) – 3 layers fit safely.
+ * If the build works with more layers, you can increase this
+ * (and adjust LAYER_COUNT in the app's src/config.js to match). */
 #define DYNAMIC_KEYMAP_LAYER_COUNT 3
 
-/* Erlaubt der App, die Schaltmatrix auszulesen (Tastentest direkt von der Hardware).
- * Nebenwirkung laut QMK: Programme mit Zugriff auf die Raw-HID-Schnittstelle
- * könnten Tastendrücke mitlesen. Für einen privaten Rechner unkritisch;
- * wer das nicht will, entfernt die Zeile (der Tastentest nutzt dann System-Ereignisse). */
+/* Allows the app to read the switch matrix (key test straight from the hardware).
+ * Side effect according to QMK: programs with access to the raw HID interface
+ * could read key presses. Uncritical on a private computer;
+ * if you don't want that, remove the line (the key test then uses system events). */
 #define VIA_INSECURE
 
-/* Firmware-Version, die die App ausliest (bei jeder Änderung erhöhen, auch in src/config.js) */
+/* Firmware version read by the app (increase on every change, also in resources/firmware/manifest.json) */
 #define VIA_FIRMWARE_VERSION 0x00000007
 
-/* Erlaubt "EEPROM zurücksetzen" aus der App */
+/* Allows "reset EEPROM" from the app */
 #define VIA_EEPROM_ALLOW_RESET
 
-/* Die letzten 86 Bytes des EEPROM gehören PXKeys (Basislicht, Makro-Schleifen, Farben pro Taste). Der Makro-Speicher endet davor. */
+/* The last 86 bytes of the EEPROM belong to PXKeys (base light, macro loops, colors per key). The macro memory ends before that. */
 #define DYNAMIC_KEYMAP_EEPROM_MAX_ADDR (TOTAL_EEPROM_BYTE_COUNT - 87)

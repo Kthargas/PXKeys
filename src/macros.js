@@ -1,12 +1,12 @@
-// QMK-/VIA-Makros: Schritte <-> Bytes (reine Logik, ohne DOM und ohne Hardware).
+// QMK/VIA macros: steps <-> bytes (pure logic, no DOM and no hardware).
 //
-// Format im Makro-Speicher der Tastatur (Makros durch 0x00 getrennt):
-//   0x01 0x01 <kc>        Taste tippen          0x01 0x02 <kc>   Taste drücken
-//   0x01 0x03 <kc>        Taste loslassen       0x01 0x04 <ms-Ziffern> '|'   Pause
-//   sonstige Bytes        ASCII-Zeichen, die die Firmware mit US-Tastaturlayout tippt
-// Auf einem PC mit deutschem Layout ergeben US-Zeichen teils andere Buchstaben (y/z, Sonderzeichen).
-// Darum werden Zeichen, die in beiden Layouts gleich sind, als einzelnes Byte gespeichert (spart Platz),
-// alle anderen als Tastendrücke passend zum Layout.
+// Format in the keyboard's macro memory (macros separated by 0x00):
+//   0x01 0x01 <kc>        tap key              0x01 0x02 <kc>   press key
+//   0x01 0x03 <kc>        release key          0x01 0x04 <ms digits> '|'   pause
+//   other bytes          ASCII characters the firmware types with a US keyboard layout
+// On a PC with a German layout, US characters partly produce other letters (y/z, special characters).
+// So characters that are the same in both layouts are stored as a single byte (saves space),
+// all others as key presses matching the layout.
 
 export const KC = { SHIFT: 0xe1, ALTGR: 0xe6, CTRL: 0xe0, ALT: 0xe2, GUI: 0xe3, ENTER: 0x28, TAB: 0x2b, SPACE: 0x2c };
 export const MACRO_KEYCODE_BASE = 0x7700; // M0 = 0x7700, M1 = 0x7701 …
@@ -36,12 +36,12 @@ DE['@'] = [0x14, 'altgr', false]; DE['€'] = [0x08, 'altgr', false]; DE['µ'] =
 DE['{'] = [0x24, 'altgr', false]; DE['['] = [0x25, 'altgr', false]; DE[']'] = [0x26, 'altgr', false]; DE['}'] = [0x27, 'altgr', false]; DE['\\'] = [0x2d, 'altgr', false];
 DE['²'] = [0x1f, 'altgr', false]; DE['³'] = [0x20, 'altgr', false];
 
-// Im deutschen und US-Layout gleich (und ohne Umschalten gleich getippt): als ein Byte speicherbar.
+// Same in the German and US layout (and typed the same without a modifier): storable as one byte.
 const SAME_IN_DE = /^[a-xA-X0-9 .,]$/;
 const delayBytes = (ms) => [0x01, 0x04, ...String(Math.max(0, Math.min(99999, Math.round(ms)))).split('').map((c) => c.charCodeAt(0)), 0x7c];
 const tap = (kc) => [0x01, 0x01, kc], down = (kc) => [0x01, 0x02, kc], up = (kc) => [0x01, 0x03, kc];
 
-/** Text -> Bytes. layout 'de' (Standard) oder 'us'. Liefert { bytes, skipped } (nicht tippbare Zeichen). */
+/** Text -> bytes. layout 'de' or 'us'. Returns { bytes, skipped } (characters that cannot be typed). */
 export function encodeText(text, layout = 'de') {
   const bytes = [], skipped = [];
   for (const ch of String(text).normalize('NFC')) {
@@ -52,13 +52,13 @@ export function encodeText(text, layout = 'de') {
     const m = DE[ch]; if (!m) { skipped.push(ch); continue; }
     const [kc, mod, dead] = m, modKc = mod === 'shift' ? KC.SHIFT : mod === 'altgr' ? KC.ALTGR : null;
     if (modKc) bytes.push(...down(modKc)); bytes.push(...tap(kc)); if (modKc) bytes.push(...up(modKc));
-    if (dead) bytes.push(...tap(KC.SPACE)); // Totzeichen erst mit Leerzeichen sichtbar
+    if (dead) bytes.push(...tap(KC.SPACE)); // dead keys only become visible with a space
   }
   return { bytes, skipped };
 }
 
-/** Schritte -> Bytes. Schritt: {t:'text',v} | {t:'tap'|'down'|'up',kc} | {t:'combo',mods:[kc…],kc} | {t:'delay',ms} | {t:'repeat',n,k} | {t:'raw',bytes:[…]}
- *  'repeat' wiederholt die nächsten k Schritte n-mal (wird beim Speichern ausgeschrieben, braucht also entsprechend Platz). */
+/** Steps -> bytes. Step: {t:'text',v} | {t:'tap'|'down'|'up',kc} | {t:'combo',mods:[kc…],kc} | {t:'delay',ms} | {t:'repeat',n,k} | {t:'raw',bytes:[…]}
+ *  'repeat' repeats the next k steps n times (expanded when saving, so it needs the corresponding space). */
 export function encodeSteps(steps, layout = 'de') {
   const bytes = [], skipped = [];
   for (let i = 0; i < steps.length; i++) {
@@ -80,7 +80,7 @@ export function encodeSteps(steps, layout = 'de') {
   return { bytes, skipped };
 }
 
-/** Bytes -> Schritte (für Makros, die bereits auf der Tastatur liegen). Unbekanntes bleibt als 'raw' erhalten. */
+/** Bytes -> steps (for macros already on the keyboard). Unknown content is kept as 'raw'. */
 export function decodeBytes(bytes) {
   const steps = []; let text = '';
   const flush = () => { if (text) { steps.push({ t: 'text', v: text }); text = ''; } };
@@ -95,28 +95,28 @@ export function decodeBytes(bytes) {
   flush(); return steps;
 }
 
-/** Speicher (Bytes) -> Liste von Makros (je count Stück), getrennt durch 0x00. */
+/** Memory (bytes) -> list of macros (count of them), separated by 0x00. */
 export function splitMacros(buf, count) {
   const out = []; let cur = [];
   for (const b of buf) { if (out.length >= count) break; if (b === 0) { out.push(cur); cur = []; } else cur.push(b); }
   while (out.length < count) out.push([]);
   return out;
 }
-/** Makros (je als Byte-Array) -> Speicherabbild der Größe size; wirft bei Überlauf. */
+/** Macros (each a byte array) -> memory image of the given size; throws on overflow. */
 export function joinMacros(macros, size) {
   const flat = []; for (const m of macros) flat.push(...m, 0);
-  if (flat.length > size) throw new Error(`Die Makros brauchen ${flat.length} Bytes, auf der Tastatur sind nur ${size} frei.`);
+  if (flat.length > size) throw new Error(`The macros need ${flat.length} bytes, only ${size} are available on the keyboard.`);
   const out = new Uint8Array(size); out.set(flat); return out;
 }
 export const usedBytes = (macros) => macros.reduce((n, m) => n + m.length + 1, 0);
 
 export function loadMacros(count, storage = globalThis.localStorage) {
-  let saved = []; try { saved = JSON.parse(storage.getItem('gmmk2.macros') || '[]'); } catch { /* neu */ }
+  let saved = []; try { saved = JSON.parse(storage.getItem('gmmk2.macros') || '[]'); } catch { /* new */ }
   return Array.from({ length: count }, (_, i) => ({ name: saved[i]?.name || '', steps: Array.isArray(saved[i]?.steps) ? saved[i].steps : [], loop: saved[i]?.loop || { mode: 'once', gap: 0 } }));
 }
 export const saveMacros = (macros, storage = globalThis.localStorage) => storage.setItem('gmmk2.macros', JSON.stringify(macros));
 
-// Ablauf eines Makros auf der Tastatur (ab Firmware v6): einmal, wiederholen solange die Taste gehalten wird, umschalten (Endlosschleife)
+// How a macro runs on the keyboard (firmware v6+): once, repeat while the key is held, toggle (endless loop)
 export const LOOP_MODES = ['once', 'hold', 'toggle'];
 export const cfgToByte = (l) => Math.max(0, LOOP_MODES.indexOf(l && l.mode)) | (Math.max(0, Math.min(63, Math.round(((l && l.gap) || 0) / 50))) << 2);
 export const byteToCfg = (b) => ({ mode: LOOP_MODES[b & 3] || 'once', gap: (b >> 2) * 50 });

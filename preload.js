@@ -1,5 +1,7 @@
 const { contextBridge, ipcRenderer } = require('electron');
 contextBridge.exposeInMainWorld('studioNative', {
+  locale: ipcRenderer.sendSync('app:locale'),
+  installerLocale: ipcRenderer.sendSync('app:installerLocale'),
   win: {
     minimize: () => ipcRenderer.send('win:minimize'),
     toggleMaximize: () => ipcRenderer.send('win:toggleMaximize'),

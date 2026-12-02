@@ -93,7 +93,7 @@ input[type=range].hue{background:linear-gradient(90deg,#f00,#ff0,#0f0,#0ff,#00f,
 .stat-card{padding:16px 18px;display:flex;gap:14px;align-items:center}.stat-card .ico{width:40px;height:40px;border-radius:12px;display:grid;place-items:center;background:rgba(110,231,255,.1);color:var(--accent);flex:none}
 .stat-card small{display:block;color:var(--muted);font-size:11.5px}.stat-card b{font-size:15px;font-weight:650}
 
-/* Tasten-Ansicht */
+/* Keys view */
 .layer-bar{display:flex;gap:8px;margin-bottom:14px}
 .owner{margin-bottom:12px;padding:9px 14px;border-radius:12px;background:rgba(167,139,250,.1);border:1px solid rgba(167,139,250,.3);color:#d8cbff}
 .selbar{margin:14px 0;min-height:46px;padding:10px 14px;background:var(--surface);border:1px solid var(--line);border-radius:14px;display:flex;align-items:center;gap:14px;flex-wrap:wrap}
@@ -105,7 +105,7 @@ input[type=range].hue{background:linear-gradient(90deg,#f00,#ff0,#0f0,#0ff,#00f,
 .adv{margin-top:14px;color:var(--muted)}.adv summary{cursor:pointer;padding:4px 0}.adv-body{display:flex;gap:14px;flex-wrap:wrap;padding:12px 0 2px;color:var(--text)}
 .adv-body fieldset{border:1px solid var(--line);border-radius:12px;padding:10px 14px;display:flex;gap:10px;align-items:center;flex-wrap:wrap}.adv-body legend{color:var(--muted);padding:0 6px;font-size:12px}
 
-/* Beleuchtung */
+/* Lighting */
 .rgb-layout{display:grid;grid-template-columns:360px minmax(0,1fr);gap:18px;align-items:start}
 .controls{display:flex;flex-direction:column;gap:18px;position:sticky;top:0}
 .preview{width:100%;height:auto;border-radius:12px;background:rgba(0,0,0,.35);border:1px solid var(--line);padding:8px}
@@ -206,13 +206,13 @@ dialog h3{margin:0 0 8px;font-size:17px}dialog p{color:var(--muted);margin:0 0 2
 ::selection{background:rgba(110,231,255,.28)}
 @media (prefers-reduced-motion:reduce){.titlebar::after{animation:none}}
 
-/* Abstände im Profil-Editor */
+/* Spacing in the profile editor */
 .ed-sec .basebox{margin-top:22px}
 .ed-sec .two{row-gap:22px}
 .lastapp{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin:0 0 12px;padding:10px 12px;border-radius:12px;background:rgba(110,231,255,.06);border:1px solid rgba(110,231,255,.2)}
 .lastapp span{color:var(--muted);font-size:12.5px}
 
-/* Makro-Ablauf */
+/* Macro playback */
 .loopbox{display:flex;flex-direction:column;gap:14px;padding:16px;border-radius:14px;border:1px solid var(--line);background:rgba(255,255,255,.025)}
 .loopbox .lh{display:flex;gap:12px;align-items:baseline;flex-wrap:wrap}
 .seg{display:flex;gap:6px;flex-wrap:wrap}
@@ -220,7 +220,7 @@ dialog h3{margin:0 0 8px;font-size:17px}dialog p{color:var(--muted);margin:0 0 2
 .segb:hover:not(:disabled){color:var(--text);border-color:var(--line2)}.segb.on{background:rgba(110,231,255,.12);color:var(--accent);border-color:rgba(110,231,255,.45)}.segb:disabled{opacity:.4;cursor:not-allowed}
 .loopmark{color:var(--accent2);font-weight:700}
 
-/* Layer live (Fn gedrückt) */
+/* Live layer (Fn pressed) */
 .layer-bar button.live{border-color:rgba(167,139,250,.7);color:#d8cbff;background:rgba(167,139,250,.14)}
 .livepill{margin-left:auto;align-self:center;padding:5px 14px;border-radius:999px;background:rgba(167,139,250,.16);border:1px solid rgba(167,139,250,.5);color:#d8cbff;font-size:12.5px;font-weight:600;animation:pop .2s var(--ease)}
 @keyframes pop{from{transform:scale(.92);opacity:0}}
@@ -232,17 +232,17 @@ dialog h3{margin:0 0 8px;font-size:17px}dialog p{color:var(--muted);margin:0 0 2
 .ed-top{flex-wrap:wrap}.ed-top input{min-width:160px}.accents{flex-wrap:wrap}
 .prof-editor .row select{max-width:100%}
 
-/* Der Tastenschein darf über die Tastatur hinausragen und wird nicht an einer Kante abgeschnitten */
+/* The key glow may extend beyond the keyboard and is not cut off at an edge */
 .kb-fit-wrap{overflow:visible}
 .hero .kb-fit-wrap{padding:32px 26px 34px}
 .kb-fit-wrap.card{padding:30px 26px}
 
-/* Makro-Schritte umsortieren */
+/* Reordering macro steps */
 .grip{cursor:grab;color:var(--dim);display:grid;place-items:center;width:22px;flex:none}.grip:hover{color:var(--text)}
 .step.dragging{opacity:.4}.step.dragover{border-color:var(--accent);box-shadow:0 0 0 2px rgba(110,231,255,.25)}
 .btn:disabled{opacity:.45;pointer-events:none}
 
-/* Einführung */
+/* Introduction */
 #intro{width:min(480px,92vw)}
 .intro-step{font-size:11px;letter-spacing:.12em;text-transform:uppercase;color:var(--accent);margin-bottom:6px}
 .intro h3{font-size:22px;margin:0 0 10px}.intro-body{color:var(--muted);line-height:1.55;min-height:96px}
@@ -256,7 +256,7 @@ dialog h3{margin:0 0 8px;font-size:17px}dialog p{color:var(--muted);margin:0 0 2
 .lic summary{cursor:pointer;display:flex;justify-content:space-between;gap:12px;align-items:baseline}.lic summary span{color:var(--muted);font-size:12px}
 .lic pre{white-space:pre-wrap;font-size:11px;color:var(--muted);max-height:240px;overflow:auto;margin:10px 0 6px}.lic small{color:var(--dim)}
 
-/* Farben pro Taste */
+/* Colors per key */
 .kb.paint .key{cursor:crosshair;background:linear-gradient(180deg,color-mix(in srgb,var(--lc) 92%,#fff),color-mix(in srgb,var(--lc) 62%,#000));color:#fff;text-shadow:0 1px 2px rgba(0,0,0,.55);border-color:color-mix(in srgb,var(--lc) 60%,#000)}
 .kb.paint .key.lightkey{color:#0b0f19;text-shadow:none}.kb.paint .key:before{opacity:.5}
 .colors-panel{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.2fr);gap:28px;margin-top:16px}.colors-panel h4{margin:0 0 12px;font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}

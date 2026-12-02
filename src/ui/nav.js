@@ -11,14 +11,15 @@ import { openPalette } from './palette.js';
 import { renderProfiles } from './profiles-ui.js';
 import { renderSettings } from './settings.js';
 import { pollMatrix } from './test.js';
+import { t } from '../i18n.js';
 
 // ---------- Navigation ----------
 export const NAV = [
-  { id: 'home', label: 'Start', icon: 'layout-dashboard' }, { id: 'keys', label: 'Tasten', icon: 'keyboard' },
-  { id: 'rgb', label: 'Beleuchtung', icon: 'sparkles' }, { id: 'colors', label: 'Farben', icon: 'palette' }, { id: 'profiles', label: 'Profile', icon: 'layers' }, { id: 'integrations', label: 'Integrationen', icon: 'link' }, { id: 'macros', label: 'Makros', icon: 'wand-sparkles' }, { id: 'actions', label: 'Aktionen', icon: 'zap' }, { sep: true },
-  { id: 'test', label: 'Tastentest', icon: 'activity' }, { id: 'backup', label: 'Sicherung', icon: 'archive' },
-  { id: 'fw', label: 'Firmware', icon: 'cpu', hidden: true }, { id: 'settings', label: 'Einstellungen', icon: 'settings' }, { sep: true },
-  { id: '_palette', label: 'Schnellsuche', icon: 'zap', kbd: 'Strg K' },
+  { id: 'home', label: t('Home'), icon: 'layout-dashboard' }, { id: 'keys', label: t('Keys'), icon: 'keyboard' },
+  { id: 'rgb', label: t('Lighting'), icon: 'sparkles' }, { id: 'colors', label: t('Colors'), icon: 'palette' }, { id: 'profiles', label: t('Profiles'), icon: 'layers' }, { id: 'integrations', label: t('Integrations'), icon: 'link' }, { id: 'macros', label: t('Macros'), icon: 'wand-sparkles' }, { id: 'actions', label: t('Actions'), icon: 'zap' }, { sep: true },
+  { id: 'test', label: t('Key test'), icon: 'activity' }, { id: 'backup', label: t('Backup'), icon: 'archive' },
+  { id: 'fw', label: t('Firmware'), icon: 'cpu', hidden: true }, { id: 'settings', label: t('Settings'), icon: 'settings' }, { sep: true },
+  { id: '_palette', label: t('Quick search'), icon: 'zap', kbd: t('Ctrl K') },
 ];
 export function renderNav() {
   $('#nav').innerHTML = NAV.map((n) => n.sep ? '<div class="sep"></div>'

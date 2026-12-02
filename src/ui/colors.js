@@ -4,12 +4,13 @@ import { EFFECT_PK_STATIC, defaultPerKey, hexToRgb, isPerKeyEffect, matrixIndex,
 import { $, $$, activeProfile, clone, esc, guard, keyPos, saveProf, state, view } from './core.js';
 import { buildKeyboard, fitAll } from './keyboard.js';
 import { perKeyOk, setEffect } from './rgb.js';
+import { t as tr } from '../i18n.js';
 
-// ---------- Eigene Farben pro Taste ----------
+// ---------- Custom colors per key ----------
 let brush = 1, painting = false, liveTimer = null, saveTimer = null;
 const pk = () => (state.rgb.perKey = normalizePerKey(state.rgb.perKey));
 
-/** Änderungen gebündelt an die Tastatur schicken; dauerhaft speichern nur beim Standardprofil. */
+/** Send changes to the keyboard in batches; only the default profile is saved permanently. */
 function send() {
   clearTimeout(liveTimer); clearTimeout(saveTimer);
   liveTimer = setTimeout(guard(async () => {
@@ -34,7 +35,7 @@ export function refreshColors() {
   const ok = perKeyOk(), p = pk(), on = isPerKeyEffect(state.rgb.effect);
   $('#colorsLock').hidden = ok;
   $$('#colorsMode button').forEach((b) => b.classList.toggle('on', +b.dataset.fx === (on ? state.rgb.effect : 0)));
-  $('#colorsPal').innerHTML = p.pal.map((h, n) => `<button class="swatch ${n === brush ? 'on' : ''}" data-n="${n}" style="--c:${esc(h)}" title="Farbe ${n + 1} – anklicken zum Malen"><input type="color" value="${esc(h)}" data-n="${n}" aria-label="Farbe ${n + 1} ändern"></button>`).join('');
+  $('#colorsPal').innerHTML = p.pal.map((h, n) => `<button class="swatch ${n === brush ? 'on' : ''}" data-n="${n}" style="--c:${esc(h)}" title="${esc(tr('Color {n} – click to paint', { n: n + 1 }))}"><input type="color" value="${esc(h)}" data-n="${n}" aria-label="${esc(tr('Change color {n}', { n: n + 1 }))}"></button>`).join('');
   $$('#colorsPal .swatch').forEach((b) => (b.onclick = (e) => { if (e.target.tagName === 'INPUT') return; brush = +b.dataset.n; refreshColors(); }));
   $$('#colorsPal input').forEach((inp) => {
     inp.oninput = () => { pk().pal[+inp.dataset.n] = inp.value; ensureEffect(); $$('#colorsPal .swatch')[+inp.dataset.n].style.setProperty('--c', inp.value); paintAll(); send(); };

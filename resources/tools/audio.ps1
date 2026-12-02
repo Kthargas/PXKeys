@@ -1,4 +1,4 @@
-# Meldet Lautstärke (0-100), Stumm-Zustand und Mikrofon-Stumm-Zustand als JSON-Zeile, sobald sich etwas ändert.
+# Reports volume (0-100), mute state and microphone mute state as a JSON line whenever something changes.
 Add-Type -TypeDefinition @'
 using System;
 using System.Runtime.InteropServices;

@@ -1,4 +1,4 @@
-// Annäherung der QMK-RGB-Matrix-Effekte für die Vorschau (keine 1:1-Kopie, aber im gleichen Charakter).
+// Approximation of the QMK RGB matrix effects for the preview (not a 1:1 copy, but the same character).
 import { LAYOUT_KEYS } from './layout-data.js';
 import { hexToRgb, isPerKeyEffect, keyColor } from './perkey.js';
 
@@ -11,11 +11,11 @@ const rgb2hsv = ([r, g, b]) => { const mx = Math.max(r, g, b), mn = Math.min(r, 
   return [wrap(h * 60), mx === 0 ? 0 : d / mx, mx]; };
 
 
-// ---- Effekte mit Basislicht (ab ID 45): gleiche Formeln wie in der Firmware, mit simulierten Tastendrücken ----
-const U = 11.64; // LED-Einheiten pro Taste
+// ---- Effects with base light (from ID 45): same formulas as in the firmware, with simulated key presses ----
+const U = 11.64; // LED units per key
 const fade = (tk, life) => (tk >= life ? 0 : 1 - tk / life);
 let hitCache = { ms: -1, spd: -1, v: null };
-/** ~1,8 simulierte Tastendrücke pro Sekunde auf zufälligen Tasten, neueste zuerst. */
+/** ~1.8 simulated key presses per second on random keys, newest first. */
 function simHits(ms, spd) {
   if (hitCache.ms === ms && hitCache.spd === spd) return hitCache.v;
   const out = [], rate = 1.8, n0 = Math.floor((ms / 1000) * rate);
@@ -39,13 +39,13 @@ function baseEffect(rgb, t, nx, ny, idx) {
   const b = rgb.base || { on: false, h: 170, s: 255, v: 90 };
   let baseC = b.on ? hsv2rgb((b.h / 255) * 360, b.s / 255, (b.v / 255) * v0) : [0, 0, 0], reactC = hsv2rgb((hue / 255) * 360, s0, v0), amp = 0;
   const X = nx * KB_W * U, Y = ny * KB_H * U;
-  if (fx === 45 || fx === 47 || fx === 56) { // Blitz an der gedrückten Taste
+  if (fx === 45 || fx === 47 || fx === 56) { // flash at the pressed key
     const hit = simHits(ms, speed).find((h) => h.k === idx);
     if (hit) { const slow = fx === 47 ? 4 : 1, off = (hit.age * 1000 * (Math.floor(spd / slow) + 1)) / 256; amp = off >= 255 ? 0 : (255 - off) / 255; }
     if (fx === 56) { const k = 90 + ((128 + 127 * Math.sin(((Math.floor((ms * spd) / 512) & 255) / 256) * 2 * Math.PI)) * 165) / 256; baseC = baseC.map((c) => (c * k) / 255); }
-  } else if (fx === 52) { // Heatmap: Wärme summiert sich und kühlt ab
+  } else if (fx === 52) { // heatmap: heat accumulates and cools down
     let heat = 0; for (const h of simHits(ms, speed)) { const d = Math.hypot(X - h.x, Y - h.y); if (d < 26) heat += Math.max(0, (70 - d * 2) / 255 - h.age / 15.3); } amp = Math.min(1, heat);
-  } else if (fx === 54) { // Funken ohne Tastendruck
+  } else if (fx === 54) { // sparks without a key press
     const tt = Math.floor((ms * spd) / 128), x = (tt + idx * 733) >>> 0, ph = x & 1023, cyc = x >>> 10;
     const on = ((((Math.imul(cyc, 2654435761) ^ Math.imul(idx, 40503)) >>> 0) >>> 11) & 3) === 0; amp = on && ph < 255 ? (255 - ph) / 255 : 0;
   } else if (fx === 55) { // Scanner
@@ -58,7 +58,7 @@ function baseEffect(rgb, t, nx, ny, idx) {
   return rgb2hsv([0, 1, 2].map((i) => baseC[i] * (1 - amp) + reactC[i] * amp));
 }
 
-/** Eigene Farben (57) und mit Tastendruck-Blitz (58). */
+/** Custom colors (57) and with key-press flash (58). */
 function perKeyEffect(rgb, t, idx) {
   const v0 = rgb.brightness / 255, ms = t * 1000, pk = rgb.perKey;
   const b = rgb.base || { on: false, h: 170, s: 255, v: 90 };
@@ -70,7 +70,7 @@ function perKeyEffect(rgb, t, idx) {
   return rgb2hsv(c);
 }
 
-/** Liefert [hue 0-360, sat 0-1, val 0-1] für eine Taste an Position (nx, ny ∈ 0..1) zur Zeit t (Sekunden). */
+/** Returns [hue 0-360, sat 0-1, val 0-1] for a key at position (nx, ny ∈ 0..1) at time t (seconds). */
 export function lightHSV(rgb, t, nx, ny, idx = 0) {
   const { effect: fx, brightness, speed, hue, sat } = rgb;
   const v0 = brightness / 255, s0 = sat / 255, base = (hue / 255) * 360;
@@ -114,7 +114,7 @@ export const hsvCss = (h, s, v) => {
   return `rgb(${Math.round(f(5) * 255)},${Math.round(f(3) * 255)},${Math.round(f(1) * 255)})`;
 };
 
-/** Zeichnet die Tastatur als Miniatur auf ein Canvas. */
+/** Draws the keyboard as a thumbnail on a canvas. */
 export function drawMini(canvas, rgb, t) {
   const ctx = canvas.getContext('2d'), w = canvas.width, h = canvas.height, u = Math.min(w / W, h / H);
   const ox = (w - W * u) / 2, oy = (h - H * u) / 2;

@@ -43,7 +43,7 @@ const uint16_t PROGMEM keymaps[][MATRIX_ROWS][MATRIX_COLS] = {
   _______,  _______,  RM_SATU,  RM_SATD,  RM_SPDD,  RM_SPDU,  _______,  _______,  _______,  _______,  _______,  _______,  _______,   RM_VALU,  _______,  _______,  _______,  _______,
   _______,  UC_WIN,   _______,                      _______,                                _______,  _______,  _______,  RM_PREV,   RM_VALD,  RM_NEXT,  _______,  _______),
 
-  /* Layer 2: frei belegbar mit der Studio-App (alles durchlaessig) */
+  /* Layer 2: freely assignable with the Studio app (everything transparent) */
 [_L2] = LAYOUT(
   _______, _______, _______, _______, _______, _______, _______, _______, _______, _______, _______, _______, _______, _______, _______, _______, _______, _______,
   _______, _______, _______, _______, _______, _______, _______, _______, _______, _______, _______, _______, _______, _______, _______, _______, _______, _______,
@@ -54,16 +54,16 @@ const uint16_t PROGMEM keymaps[][MATRIX_ROWS][MATRIX_COLS] = {
 };
 
 /* ---------------------------------------------------------------------------
- * PXKeys: Einzeltasten-Anzeigen (Indikatoren) + Bootloader-Befehl über VIA-Raw-HID
+ * PXKeys: single-key indicators + bootloader command over VIA raw HID
  *
- *  0x0B                    Bootloader starten (Firmware-Update aus der App)
- *  0x43 [sub] ...          Eigene Farben pro Taste (Palette, Karte, Speichern, Lesen)
- *  0x50 [n] [1|0]          (Tastatur -> App) Aktionstaste n (QK_USER_0..15) gedrückt/losgelassen
- *  0x40 [mode] [Einträge]  mode 0: Einträge setzen, mode 1: alle Anzeigen löschen
- *                          Eintrag = 5 Bytes: Zeile, Spalte, R, G, B (R=G=B=0 -> Anzeige aus)
- *                          Bis zu 6 Einträge pro Paket. Ohne Auffrischung innerhalb von
- *                          3,5 s erlöschen alle Anzeigen von selbst (App beendet/abgestürzt).
- * Zusätzlich leuchtet Caps Lock weiß, wenn aktiv, und Num Lock orange, wenn AUS.
+ *  0x0B                    Start bootloader (firmware update from the app)
+ *  0x43 [sub] ...          Custom colors per key (palette, map, save, read)
+ *  0x50 [n] [1|0]          (keyboard -> app) action key n (QK_USER_0..15) pressed/released
+ *  0x40 [mode] [entries]  mode 0: set entries, mode 1: clear all indicators
+ *                          entry = 5 bytes: row, column, R, G, B (R=G=B=0 -> indicator off)
+ *                          Up to 6 entries per packet. Without a refresh within
+ *                          3.5 s all indicators go out by themselves (app closed/crashed).
+ * In addition, Caps Lock lights white when active and Num Lock orange when OFF.
  * ------------------------------------------------------------------------- */
 #include "raw_hid.h"
 #include <lib/lib8tion/lib8tion.h>
@@ -81,7 +81,7 @@ static uint8_t  ind_rgb[RGB_MATRIX_LED_COUNT][3];
 static bool     ind_on[RGB_MATRIX_LED_COUNT];
 static uint32_t ind_last = 0;
 
-/* ---- Heatmap: jeder Tastendruck erwärmt die Taste und ihre Nachbarn; die Wärme kühlt langsam ab ---- */
+/* ---- Heatmap: every key press heats the key and its neighbors; the heat slowly cools down ---- */
 uint8_t px_heat[RGB_MATRIX_LED_COUNT];
 static void px_heat_hit(uint8_t led) {
     int16_t cx = g_led_config.point[led].x, cy = g_led_config.point[led].y;
@@ -91,10 +91,10 @@ static void px_heat_hit(uint8_t led) {
         if (d < 26) px_heat[i] = qadd8(px_heat[i], (uint8_t)(70 - d * 2));
     }
 }
-/* ---- Makro-Schleifen: je Makro (0..15) ein Byte im EEPROM ----
- *   Bit 0-1: 0 = einmal, 1 = wiederholen, solange die Taste gehalten wird, 2 = umschalten (läuft bis zum nächsten Druck)
- *   Bit 2-7: Pause zwischen den Durchläufen in 50-ms-Schritten
- * Der erste Durchlauf läuft ganz normal über QMK, die weiteren übernimmt matrix_scan_user(). */
+/* ---- Macro loops: one byte per macro (0..15) in the EEPROM ----
+ *   Bit 0-1: 0 = once, 1 = repeat while the key is held, 2 = toggle (runs until the next press)
+ *   Bit 2-7: pause between runs in 50 ms steps
+ * The first run goes through QMK as usual, matrix_scan_user() takes over the following ones. */
 #define PX_LOOP_ADDR ((void *)(uintptr_t)(TOTAL_EEPROM_BYTE_COUNT - 26))
 #define PX_LOOP_MAGIC 0xB6
 static uint8_t px_macro_cfg[16];
@@ -131,10 +131,10 @@ bool process_record_user(uint16_t keycode, keyrecord_t *record) {
         if (record->event.pressed) {
             bool was = px_loop.active, same = px_loop.id == id;
             px_loop.active = false;
-            if (was && same && px_loop.mode == 2) return false; /* zweiter Druck beendet die Umschalt-Schleife */
+            if (was && same && px_loop.mode == 2) return false; /* a second press ends the toggle loop */
             if (mode == 1 || mode == 2) { px_loop.active = true; px_loop.armed = false; px_loop.id = id; px_loop.mode = mode; px_loop.row = r; px_loop.col = c; }
         } else if (px_loop.active && px_loop.mode == 1 && px_loop.row == r && px_loop.col == c) {
-            px_loop.active = false; /* Taste losgelassen */
+            px_loop.active = false; /* key released */
         }
     }
     return true;
@@ -148,7 +148,7 @@ void matrix_scan_user(void) {
     if (px_loop.active) {
         uint32_t now = timer_read32();
         if (!px_loop.armed) {
-            px_loop.armed = true; /* der erste Durchlauf ist gerade fertig geworden */
+            px_loop.armed = true; /* the first run has just finished */
             px_loop.next  = now + px_loop_gap_ms(px_loop.id) + 1;
         } else if (timer_expired32(now, px_loop.next)) {
             dynamic_keymap_macro_send(px_loop.id);
@@ -157,9 +157,9 @@ void matrix_scan_user(void) {
     }
 }
 
-/* ---- Eigene Farben pro Taste: 8 Paletten-Farben (RGB565) + 3 Bit je Matrixposition (Zeile*8+Spalte) ----
+/* ---- Custom colors per key: 8 palette colors (RGB565) + 3 bits per matrix position (row*8+column) ----
  *  EEPROM-Block (60 Bytes): [magic, version, Palette 16 Bytes, Karte 42 Bytes]
- *  0x43 sub 0: Palette setzen [16 Bytes]       sub 1: Karten-Stück [offset, len, Daten]
+ *  0x43 sub 0: set palette [16 bytes]       sub 1: map chunk [offset, len, data]
  *  sub 2: anwenden [an]  sub 5: dauerhaft speichern
  *  sub 3: lesen -> data[2]=an, data[3..18]=Palette   sub 4: Karte lesen [offset, len] -> data[4..] */
 #define PX_PK_ADDR ((void *)(uintptr_t)(TOTAL_EEPROM_BYTE_COUNT - 86))
@@ -199,14 +199,14 @@ static void px_pk_load(void) {
     }
 }
 
-/* ---- Aktionstasten: QK_USER_0..15 melden sich bei der App (0x50) und tun sonst nichts ---- */
+/* ---- Action keys: QK_USER_0..15 report to the app (0x50) and do nothing else ---- */
 static void px_action_send(uint8_t n, bool pressed) {
     uint8_t buf[32] = {0};
     buf[0] = 0x50; buf[1] = n; buf[2] = pressed ? 1 : 0;
     raw_hid_send(buf, sizeof(buf));
 }
 
-/* ---- Basislicht (0x41): [0x41, 0, an, h, s, v] setzt und speichert; [0x41, 1] liest -> data[2..5] ---- */
+/* ---- Base light (0x41): [0x41, 0, on, h, s, v] sets and saves; [0x41, 1] reads -> data[2..5] ---- */
 px_base_t px_base = {false, 0, 0, 120};
 #define PX_EEPROM_ADDR ((void *)(uintptr_t)(TOTAL_EEPROM_BYTE_COUNT - 8))
 #define PX_MAGIC 0xB5
@@ -239,7 +239,7 @@ bool via_command_kb(uint8_t *data, uint8_t length) {
             }
             raw_hid_send(data, length);
             return true;
-        case 0x42: /* Makro-Schleifen: [0x42, 0, 16 Bytes] setzt und speichert, [0x42, 1] liest -> data[2..17] */
+        case 0x42: /* Macro loops: [0x42, 0, 16 bytes] sets and saves, [0x42, 1] reads -> data[2..17] */
             if (data[1] == 0) {
                 memcpy(px_macro_cfg, data + 2, 16);
                 px_loop_fix();

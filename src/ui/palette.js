@@ -4,20 +4,21 @@ import { $, $$, esc, state } from './core.js';
 import { NAV, switchView } from './nav.js';
 import { applyProfile, setAuto } from './profiles-ui.js';
 import { saveRgbPermanently, setEffect } from './rgb.js';
+import { t as tr } from '../i18n.js';
 
-// ---------- Schnellsuche (Strg+K) ----------
+// ---------- Quick search (Ctrl+K) ----------
 let palItems = [], palSel = 0;
 const paletteCommands = () => [
-  ...NAV.filter((n) => n.id && n.id !== '_palette' && !(n.id === 'fw' && !state.fwInfo?.ok)).map((n) => ({ label: `Gehe zu: ${n.label}`, ic: n.icon, hint: 'Ansicht', run: () => switchView(n.id) })),
-  ...state.profiles.map((p) => ({ label: `Profil aktivieren: ${p.name}`, ic: p.icon, hint: 'Profil', run: () => applyProfile(p, 'Manuell') })),
-  { label: state.auto ? 'Automatisches Wechseln ausschalten' : 'Automatisches Wechseln einschalten', ic: 'refresh-cw', hint: 'Profile', run: () => setAuto(!state.auto) },
-  { label: 'Beleuchtung dauerhaft speichern', ic: 'download', hint: 'Licht', run: saveRgbPermanently },
-  ...RGB_EFFECTS.map(([n], id) => ({ label: `Effekt: ${n}`, ic: 'sparkles', hint: 'Licht', run: () => setEffect(id) })),
+  ...NAV.filter((n) => n.id && n.id !== '_palette' && !(n.id === 'fw' && !state.fwInfo?.ok)).map((n) => ({ label: tr('Go to: {name}', { name: n.label }), ic: n.icon, hint: tr('View'), run: () => switchView(n.id) })),
+  ...state.profiles.map((p) => ({ label: tr('Activate profile: {name}', { name: p.name }), ic: p.icon, hint: tr('Profile'), run: () => applyProfile(p, tr('Manual')) })),
+  { label: state.auto ? tr('Turn automatic switching off') : tr('Turn automatic switching on'), ic: 'refresh-cw', hint: tr('Profiles'), run: () => setAuto(!state.auto) },
+  { label: tr('Save lighting permanently'), ic: 'download', hint: tr('Lighting'), run: saveRgbPermanently },
+  ...RGB_EFFECTS.map(([n], id) => ({ label: tr('Effect: {name}', { name: n }), ic: 'sparkles', hint: tr('Lighting'), run: () => setEffect(id) })),
 ];
 function renderPalette(q) {
   const toks = q.toLowerCase().split(/\s+/).filter(Boolean);
   palItems = paletteCommands().filter((c) => toks.every((t) => c.label.toLowerCase().includes(t))).slice(0, 40); palSel = 0;
-  $('#palList').innerHTML = palItems.length ? palItems.map((c, i) => `<div class="pal-item ${i === 0 ? 'on' : ''}" data-i="${i}">${icon(c.ic, 17)}<span>${esc(c.label)}</span><small>${c.hint}</small></div>`).join('') : '<div class="empty">Keine Treffer</div>';
+  $('#palList').innerHTML = palItems.length ? palItems.map((c, i) => `<div class="pal-item ${i === 0 ? 'on' : ''}" data-i="${i}">${icon(c.ic, 17)}<span>${esc(c.label)}</span><small>${c.hint}</small></div>`).join('') : `<div class="empty">${tr('No matches')}</div>`;
 }
 export function openPalette() { const d = $('#palette'); if (d.open) return; $('#palInput').value = ''; renderPalette(''); d.showModal(); $('#palInput').focus(); }
 function runPalette(i) { const c = palItems[i]; if (!c) return; $('#palette').close(); c.run(); }

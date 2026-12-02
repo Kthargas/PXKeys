@@ -38,7 +38,7 @@ export class Via {
     return ((r[2] << 24) | (r[3] << 16) | (r[4] << 8) | r[5]) >>> 0;
   }
 
-  /** Aktueller Zustand der Schaltmatrix: Array[row] von Bitmasken (Bit = Spalte). */
+  /** Current state of the switch matrix: array[row] of bitmasks (bit = column). */
   async matrixState() {
     const r = await this.raw([CMD.GET_KB_VALUE, KB_VALUE.MATRIX, 0]);
     const out = [];
@@ -96,11 +96,11 @@ export class Via {
   rgbSet(id, ...vals) { return this.raw([CMD.CUSTOM_SET, RGB_CHANNEL, id, ...vals]); }
   rgbSave() { return this.raw([CMD.CUSTOM_SAVE, RGB_CHANNEL]); }
 
-  /** Einzeltasten-Anzeigen (Firmware v3+): entries = [{row,col,r,g,b}], r=g=b=0 schaltet die Anzeige der Taste aus. */
+  /** Single-key indicators (firmware v3+): entries = [{row,col,r,g,b}], r=g=b=0 switches the key's indicator off. */
   async setIndicators(entries) {
     for (let i = 0; i < entries.length; i += 6) {
       const flat = []; for (const e of entries.slice(i, i + 6)) flat.push(e.row, e.col, e.r, e.g, e.b);
-      if (flat.length < 30) flat.push(0xff); // Endemarke: die Null-Auffüllung darf nicht als Eintrag für Zeile 0/Spalte 0 gelesen werden
+      if (flat.length < 30) flat.push(0xff); // end marker: the zero padding must not be read as an entry for row 0/column 0
       await this.raw([CMD.INDICATORS, 0, ...flat]);
     }
   }
@@ -118,15 +118,15 @@ export class Via {
     for (let done = 0; done < bytes.length;) { const n = Math.min(28, bytes.length - done), o = done; await this.raw([CMD.MACRO_SET, o >> 8, o & 0xff, n, ...bytes.subarray(done, done + n)]); done += n; }
   }
 
-  /** Basislicht (Firmware v4+): { on, h, s, v } – wird in der Tastatur gespeichert. */
+  /** Base light (firmware v4+): { on, h, s, v } – stored in the keyboard. */
   async baseGet() { const r = await this.raw([CMD.BASE, 1]); return { on: !!r[2], h: r[3], s: r[4], v: r[5] }; }
   baseSet(b) { return this.raw([CMD.BASE, 0, b.on ? 1 : 0, b.h, b.s, b.v]); }
 
-  /** Makro-Schleifen (Firmware v6+): 16 Bytes, je Makro: Bit 0-1 Modus, Bit 2-7 Pause in 50-ms-Schritten. */
+  /** Macro loops (firmware v6+): 16 bytes, one per macro: bits 0-1 mode, bits 2-7 pause in 50 ms steps. */
   async macroLoopGet() { const r = await this.raw([CMD.MACRO_LOOP, 1]); return Array.from(r.subarray(2, 18)); }
   macroLoopSet(arr) { return this.raw([CMD.MACRO_LOOP, 0, ...arr.slice(0, 16)]); }
 
-  /** Eigene Farben pro Taste (Firmware v7+). pk = { pal[8] als Hex, map[112] }. save: dauerhaft in den Tastatur-Speicher. */
+  /** Custom colors per key (firmware v7+). pk = { pal[8] as hex, map[112] }. save: store permanently in the keyboard memory. */
   async perKeySet(pk, { save = false } = {}) {
     const pal = []; for (let i = 0; i < PK_SLOTS; i++) { const v = hexTo565(pk.pal[i] || '#000000'); pal.push(v & 255, v >> 8); }
     await this.raw([CMD.PERKEY, 0, ...pal]);
@@ -142,7 +142,7 @@ export class Via {
     for (let o = 0; o < PK_MAP_BYTES; o += 24) { const n = Math.min(24, PK_MAP_BYTES - o); const r = await this.raw([CMD.PERKEY, 4, o, n]); bytes.set(r.subarray(4, 4 + n), o); }
     return { on: !!h[2], pk: { pal, map: unpackMap(bytes) } };
   }
-  /** Aktionstasten (Firmware v7+): cb(nummer 0..15, gedrückt) – die Tastatur meldet sich von selbst. */
+  /** Action keys (firmware v7+): cb(number 0..15, pressed) – the keyboard reports by itself. */
   onAction(cb) { this.t.onEvent = (d) => { if (d[0] === CMD.ACTION) cb(d[1], !!d[2]); }; }
 
   eepromReset() { return this.raw([CMD.EEPROM_RESET]); }
@@ -150,7 +150,7 @@ export class Via {
   bootloader() { return this.t.sendNoReply ? this.t.sendNoReply(new Uint8Array([CMD.BOOTLOADER, ...new Array(PACKET - 1).fill(0)])) : this.raw([CMD.BOOTLOADER]); }
 }
 
-/** WebHID-Transport mit Zeitlimit; Antworten werden über das Befehlsbyte zugeordnet. */
+/** WebHID transport with a timeout; replies are matched by the command byte. */
 export class WebHidTransport {
   constructor(device) { this.device = device; this.pending = null; this.onClose = null; this.onEvent = null;
     device.addEventListener?.('inputreport', (e) => {
@@ -162,7 +162,7 @@ export class WebHidTransport {
   static async open(device) { if (!device.opened) await device.open(); return new WebHidTransport(device); }
   send(pkt, timeout = 1500) {
     return new Promise((resolve, reject) => {
-      const timer = setTimeout(() => { this.pending = null; reject(new Error('Keine Antwort von der Tastatur')); }, timeout);
+      const timer = setTimeout(() => { this.pending = null; reject(new Error('No reply from the keyboard')); }, timeout);
       this.pending = { cmd: pkt[0], resolve, timer };
       this.device.sendReport(0, pkt).catch((err) => { clearTimeout(timer); this.pending = null; reject(err); });
     });

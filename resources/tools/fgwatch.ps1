@@ -1,4 +1,4 @@
-# Meldet den Prozessnamen des Vordergrundfensters, sobald er sich ändert (eine Zeile pro Wechsel).
+# Reports the process name of the foreground window whenever it changes (one line per change).
 Add-Type @"
 using System;
 using System.Runtime.InteropServices;

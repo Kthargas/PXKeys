@@ -5,11 +5,12 @@ import { $, $$, N, accentBg, activeProfile, esc, fmtFw, keyPos, prettyApp, profi
 import { refreshOwner } from './keyboard.js';
 import { renderProfiles } from './profiles-ui.js';
 import { refreshRgb } from './rgb.js';
+import { t } from '../i18n.js';
 
-// ---------- Start, Seitenleiste, Statistik ----------
+// ---------- Home, sidebar, statistics ----------
 export function refreshSide() {
   const p = activeProfile(); if (!p) return;
-  $('#sideProfile').innerHTML = `<span class="pdot" style="background:${accentBg(p.accent)}">${icon(p.icon, 16)}</span><div><small>Aktives Profil</small><b>${esc(p.name)}</b></div>`;
+  $('#sideProfile').innerHTML = `<span class="pdot" style="background:${accentBg(p.accent)}">${icon(p.icon, 16)}</span><div><small>${t('Active profile')}</small><b>${esc(p.name)}</b></div>`;
 }
 export function refreshHome() {
   const p = activeProfile(); if (!p) return;
@@ -18,21 +19,21 @@ export function refreshHome() {
 export function renderStats() {
   const live = state.mode === 'live';
   const cards = [
-    ['zap', 'Verbindung', live ? 'Verbunden' : state.mode === 'demo' ? 'Demo-Modus' : 'Nicht verbunden'],
-    ['monitor', 'Aktives Programm', state.fg ? prettyApp(state.fg) : N ? '–' : 'nur Desktop-App'],
-    ['cpu', 'Firmware', live ? fmtFw(state.fwDevice) : '–'],
-    ['layers', 'Layer · Profile', `${state.layers} · ${state.profiles.length}`],
+    ['zap', t('Connection'), live ? t('Connected') : state.mode === 'demo' ? t('Demo mode') : t('Not connected')],
+    ['monitor', t('Active program'), state.fg ? prettyApp(state.fg) : N ? '–' : t('desktop app only')],
+    ['cpu', t('Firmware'), live ? fmtFw(state.fwDevice) : '–'],
+    ['layers', t('Layers · Profiles'), `${state.layers} · ${state.profiles.length}`],
   ];
   $('#stats').innerHTML = cards.map(([i, l, v]) => `<div class="card stat-card"><div class="ico">${icon(i, 20)}</div><div><small>${l}</small><b>${esc(v)}</b></div></div>`).join('');
 }
 export function refreshDevice() {
   const live = state.mode === 'live';
-  $('#dot').className = 'dot ' + (live ? 'live' : 'demo'); $('#devName').textContent = live ? 'GMMK2 96 % ISO' : 'Demo-Tastatur';
-  $('#devSub').textContent = live ? `VIA ${state.protocol} · Firmware ${fmtFw(state.fwDevice)}` : 'Simulation'; $('#connectBtn').hidden = live;
+  $('#dot').className = 'dot ' + (live ? 'live' : 'demo'); $('#devName').textContent = live ? 'GMMK2 96 % ISO' : t('Demo keyboard');
+  $('#devSub').textContent = live ? `VIA ${state.protocol} · ${t('Firmware')} ${fmtFw(state.fwDevice)}` : t('Simulation'); $('#connectBtn').hidden = live;
 }
 export function refreshAll() { syncTray(); refreshHome(); refreshSide(); refreshOwner(); refreshRgb(); if (state.view === 'profiles') renderProfiles(); }
 
-// ---------- Licht-Animation (Vorschau) ----------
+// ---------- Light animation (preview) ----------
 let lastFrame = 0, lastAmb = 0;
 export function lightLoop(ts) {
   requestAnimationFrame(lightLoop);

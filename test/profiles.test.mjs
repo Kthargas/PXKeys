@@ -4,24 +4,24 @@ import { matchProfile, normalizeExe, isIgnoredApp, makeDefault, makeProfile, loa
 import { lightHSV } from '../src/lightsim.js';
 import { RGB_EFFECTS } from '../src/config.js';
 
-test('Programmname wird normalisiert', () => { assert.equal(normalizeExe(' WoW.EXE '), 'wow'); });
-test('Profil passt auf Programm, Standard nie', () => {
+test('Program name is normalized', () => { assert.equal(normalizeExe(' WoW.EXE '), 'wow'); });
+test('Profile matches a program, default never', () => {
   const list = [makeDefault(), makeProfile({ name: 'WoW', apps: ['Wow.exe', 'wowclassic'] })];
   assert.equal(matchProfile(list, 'wow').name, 'WoW'); assert.equal(matchProfile(list, 'WOWCLASSIC').name, 'WoW');
   assert.equal(matchProfile(list, 'notepad'), null); assert.equal(matchProfile(list, ''), null);
 });
-test('Desktop/Taskleiste/eigene App werden ignoriert', () => {
+test('Desktop/taskbar/the app itself are ignored', () => {
   for (const n of ['explorer', 'GMMK2 Studio', 'electron', '']) assert.ok(isIgnoredApp(n));
   assert.ok(!isIgnoredApp('wow'));
 });
-test('Speichern/Laden', () => {
+test('Save/load', () => {
   const mem = new Map(); const st = { getItem: (k) => mem.get(k) ?? null, setItem: (k, v) => mem.set(k, v) };
   assert.equal(loadProfiles(st).length, 1); saveProfiles([makeDefault(), makeProfile()], st); assert.equal(loadProfiles(st).length, 2);
 });
-test('Vorlagen sind gültig', () => {
+test('Templates are valid', () => {
   for (const t of TEMPLATES) { assert.ok(t.rgb.effect > 0 && t.rgb.effect < RGB_EFFECTS.length, t.id); assert.ok(t.rgb.brightness <= 255); }
 });
-test('Lichtsimulation liefert gültige Werte für alle Effekte', () => {
+test('Light simulation returns valid values for all effects', () => {
   for (let fx = 0; fx < RGB_EFFECTS.length; fx++) {
     const [h, s, v] = lightHSV({ effect: fx, brightness: 200, speed: 100, hue: 50, sat: 255 }, 1.3, 0.4, 0.5, 7);
     assert.ok(h >= 0 && h <= 360 && s >= 0 && s <= 1 && v >= 0 && v <= 1.0001, `Effekt ${fx}: ${h} ${s} ${v}`);

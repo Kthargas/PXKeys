@@ -1,6 +1,6 @@
 import globals from 'globals';
 
-// Prüft die Oberfläche (src/) auf fehlende Namen, doppelte Deklarationen und ähnliche Fehler.
+// Checks the UI (src/) for missing names, duplicate declarations and similar errors.
 export default [
   {
     files: ['src/**/*.js'],

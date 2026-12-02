@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="de">
+<html lang="en">
 <head>
 <meta charset="utf-8">
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self'">
@@ -13,20 +13,20 @@
   <header class="titlebar">
     <div class="tb-brand"><img src="assets/logo.png" alt=""><b>PXKeys</b><span id="tbVersion"></span></div>
     <div class="tb-title" id="tbTitle"></div>
-    <button class="tb-search" id="tbSearch" title="Schnellsuche (Strg K)"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg><span>Befehle suchen …</span><kbd>Strg K</kbd></button>
+    <button class="tb-search" id="tbSearch" title="Quick search (Ctrl K)"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg><span>Search commands …</span><kbd>Ctrl K</kbd></button>
     <div class="win-ctl" id="winCtl">
-      <button id="wMin" title="Minimieren" aria-label="Minimieren"><svg width="10" height="10" viewBox="0 0 10 10"><path d="M0 5h10" stroke="currentColor" stroke-width="1.2"/></svg></button>
-      <button id="wMax" title="Maximieren" aria-label="Maximieren"><svg class="i-max" width="10" height="10" viewBox="0 0 10 10"><rect x=".6" y=".6" width="8.8" height="8.8" rx="1.4" fill="none" stroke="currentColor" stroke-width="1.2"/></svg><svg class="i-res" width="10" height="10" viewBox="0 0 10 10"><path d="M2.6 2.6V1.6a1 1 0 0 1 1-1h4.8a1 1 0 0 1 1 1v4.8a1 1 0 0 1-1 1h-1" fill="none" stroke="currentColor" stroke-width="1.2"/><rect x=".6" y="2.6" width="6.8" height="6.8" rx="1.2" fill="none" stroke="currentColor" stroke-width="1.2"/></svg></button>
-      <button id="wClose" class="close" title="Schließen" aria-label="Schließen"><svg width="10" height="10" viewBox="0 0 10 10"><path d="M.8.8l8.4 8.4M9.2.8L.8 9.2" stroke="currentColor" stroke-width="1.2" stroke-linecap="round"/></svg></button>
+      <button id="wMin" title="Minimize" aria-label="Minimize"><svg width="10" height="10" viewBox="0 0 10 10"><path d="M0 5h10" stroke="currentColor" stroke-width="1.2"/></svg></button>
+      <button id="wMax" title="Maximize" aria-label="Maximize"><svg class="i-max" width="10" height="10" viewBox="0 0 10 10"><rect x=".6" y=".6" width="8.8" height="8.8" rx="1.4" fill="none" stroke="currentColor" stroke-width="1.2"/></svg><svg class="i-res" width="10" height="10" viewBox="0 0 10 10"><path d="M2.6 2.6V1.6a1 1 0 0 1 1-1h4.8a1 1 0 0 1 1 1v4.8a1 1 0 0 1-1 1h-1" fill="none" stroke="currentColor" stroke-width="1.2"/><rect x=".6" y="2.6" width="6.8" height="6.8" rx="1.2" fill="none" stroke="currentColor" stroke-width="1.2"/></svg></button>
+      <button id="wClose" class="close" title="Close" aria-label="Close"><svg width="10" height="10" viewBox="0 0 10 10"><path d="M.8.8l8.4 8.4M9.2.8L.8 9.2" stroke="currentColor" stroke-width="1.2" stroke-linecap="round"/></svg></button>
     </div>
   </header>
   <aside class="side">
     <nav id="nav"></nav>
     <div class="side-foot">
-      <div class="profile-chip" id="sideProfile" title="Aktives Profil"></div>
+      <div class="profile-chip" id="sideProfile" title="Active profile"></div>
       <div class="device" id="device">
-        <div class="dev-top"><span class="dot" id="dot"></span><div><b id="devName">Nicht verbunden</b><small id="devSub"></small></div></div>
-        <button id="connectBtn" class="btn primary wide">Tastatur verbinden</button>
+        <div class="dev-top"><span class="dot" id="dot"></span><div><b id="devName">Not connected</b><small id="devSub"></small></div></div>
+        <button id="connectBtn" class="btn primary wide">Connect keyboard</button>
       </div>
     </div>
   </aside>
@@ -39,146 +39,146 @@
       <div class="hero card">
         <div class="hero-top">
           <div>
-            <div class="eyebrow">Aktives Profil</div>
-            <h1 id="heroProfile">Standard</h1>
+            <div class="eyebrow">Active profile</div>
+            <h1 id="heroProfile">Default</h1>
             <p id="heroReason" class="muted"></p>
           </div>
-          <label class="switch" title="Profile automatisch nach dem aktiven Programm wechseln"><input type="checkbox" id="autoToggle"><span></span>Automatisch wechseln</label>
+          <label class="switch" title="Switch profiles automatically based on the active program"><input type="checkbox" id="autoToggle"><span></span>Switch automatically</label>
         </div>
         <div class="kb-fit-wrap"><div class="kb-fit" id="fitHome"><div class="kb ro" id="kbHome"></div></div></div>
         <div class="hero-controls">
-          <div class="ctl"><span class="muted">Effekt</span><div class="stepper"><button class="icon-btn" id="fxPrev" title="Vorheriger Effekt">‹</button><b id="homeFx">–</b><button class="icon-btn" id="fxNext" title="Nächster Effekt">›</button></div></div>
-          <label class="ctl grow"><span class="muted">Helligkeit <b id="homeBriVal"></b></span><input type="range" id="homeBri" min="0" max="255"></label>
-          <label class="ctl grow"><span class="muted">Tempo <b id="homeSpdVal"></b></span><input type="range" id="homeSpd" min="0" max="255"></label>
+          <div class="ctl"><span class="muted">Effect</span><div class="stepper"><button class="icon-btn" id="fxPrev" title="Previous effect">‹</button><b id="homeFx">–</b><button class="icon-btn" id="fxNext" title="Next effect">›</button></div></div>
+          <label class="ctl grow"><span class="muted">Brightness <b id="homeBriVal"></b></span><input type="range" id="homeBri" min="0" max="255"></label>
+          <label class="ctl grow"><span class="muted">Speed <b id="homeSpdVal"></b></span><input type="range" id="homeSpd" min="0" max="255"></label>
         </div>
       </div>
       <div class="stats" id="stats"></div>
     </section>
 
-    <!-- TASTEN -->
+    <!-- KEYS -->
     <section id="view-keys" class="view">
-      <header class="head"><div><h1>Tasten</h1><p>Taste anklicken und eine Funktion wählen – oder Tasten per Drag &amp; Drop tauschen.</p></div>
-        <div class="head-tools"><button class="btn sm" id="undoBtn" title="Rückgängig (Strg Z)" disabled>↶ Rückgängig</button><button class="btn sm" id="redoBtn" title="Wiederholen (Strg Y)" disabled>↷ Wiederholen</button><label class="switch" title="Beschriftung im deutschen ISO-Layout"><input type="checkbox" id="deToggle" checked><span></span>Deutsche Beschriftung</label></div></header>
+      <header class="head"><div><h1>Keys</h1><p>Click a key and pick a function – or swap keys by drag &amp; drop.</p></div>
+        <div class="head-tools"><button class="btn sm" id="undoBtn" title="Undo (Ctrl Z)" disabled>↶ Undo</button><button class="btn sm" id="redoBtn" title="Redo (Ctrl Y)" disabled>↷ Redo</button><label class="switch" title="Show key labels for the German ISO layout"><input type="checkbox" id="deToggle"><span></span>German labels</label></div></header>
       <div class="layer-bar" id="layerBar"></div>
       <div id="keyOwner" class="owner" hidden></div>
       <div class="kb-fit-wrap card"><div class="kb-fit" id="fitKeys"><div class="kb" id="kbKeys"></div></div></div>
       <div class="selbar" id="selBar"></div>
       <div class="picker card">
-        <div class="picker-top"><div class="tabs" id="catTabs"></div><input id="search" class="search" type="search" placeholder="Suchen … (z. B. Lautstärke, F5, Layer)"></div>
+        <div class="picker-top"><div class="tabs" id="catTabs"></div><input id="search" class="search" type="search" placeholder="Search … (e.g. volume, F5, layer)"></div>
         <div class="grid" id="codeGrid"></div>
-        <details class="adv"><summary>Erweitert · Kombinationen, Tippen/Halten, Hex-Code</summary><div class="adv-body" id="advBody"></div></details>
+        <details class="adv"><summary>Advanced · combinations, tap/hold, hex code</summary><div class="adv-body" id="advBody"></div></details>
       </div>
     </section>
 
-    <!-- BELEUCHTUNG -->
+    <!-- LIGHTING -->
     <section id="view-rgb" class="view">
-      <header class="head"><div><h1>Beleuchtung</h1><p>Live ändern. „Dauerhaft speichern“ schreibt den Zustand in die Tastatur.</p></div>
-        <div class="head-tools"><button class="btn primary" id="rgbSave">Dauerhaft speichern</button></div></header>
+      <header class="head"><div><h1>Lighting</h1><p>Changes apply live. “Save permanently” writes the state to the keyboard.</p></div>
+        <div class="head-tools"><button class="btn primary" id="rgbSave">Save permanently</button></div></header>
       <div class="rgb-layout">
         <div class="card controls">
           <canvas id="rgbPreview" width="520" height="170" class="preview"></canvas>
-          <div class="swatch-row"><div class="swatch" id="swatch"></div><div><div class="muted">Aktueller Effekt</div><div class="big" id="fxName">–</div></div></div>
-          <label class="slider"><span>Helligkeit <b id="vBri"></b></span><input type="range" id="rBri" min="0" max="255"></label>
-          <label class="slider"><span>Geschwindigkeit <b id="vSpd"></b></span><input type="range" id="rSpd" min="0" max="255"></label>
-          <label class="slider"><span>Farbton <b id="vHue"></b></span><input type="range" id="rHue" class="hue" min="0" max="255"></label>
-          <label class="slider"><span>Sättigung <b id="vSat"></b></span><input type="range" id="rSat" class="sat" min="0" max="255"></label>
+          <div class="swatch-row"><div class="swatch" id="swatch"></div><div><div class="muted">Current effect</div><div class="big" id="fxName">–</div></div></div>
+          <label class="slider"><span>Brightness <b id="vBri"></b></span><input type="range" id="rBri" min="0" max="255"></label>
+          <label class="slider"><span>Speed <b id="vSpd"></b></span><input type="range" id="rSpd" min="0" max="255"></label>
+          <label class="slider"><span>Hue <b id="vHue"></b></span><input type="range" id="rHue" class="hue" min="0" max="255"></label>
+          <label class="slider"><span>Saturation <b id="vSat"></b></span><input type="range" id="rSat" class="sat" min="0" max="255"></label>
           <div id="baseBox" class="basebox" hidden>
-            <div class="bhead"><b>Basislicht</b><label class="switch"><input type="checkbox" id="baseOn"><span></span></label></div>
-            <p class="muted" style="margin:0 0 10px">Die Farbe oben ist die <b>Farbe der Reaktion</b>. Das Basislicht leuchtet dauerhaft darunter. Aus = klassisch: nur die gedrückte Taste leuchtet.</p>
-            <label class="slider"><span>Basis-Farbton <b id="vBaseHue"></b></span><input type="range" id="baseHue" class="hue" min="0" max="255"></label>
-            <label class="slider"><span>Basis-Sättigung <b id="vBaseSat"></b></span><input type="range" id="baseSat" class="sat" min="0" max="255"></label>
-            <label class="slider"><span>Basis-Helligkeit <b id="vBaseVal"></b></span><input type="range" id="baseVal" min="0" max="255"></label>
+            <div class="bhead"><b>Base light</b><label class="switch"><input type="checkbox" id="baseOn"><span></span></label></div>
+            <p class="muted" data-t-html style="margin:0 0 10px">The color above is the <b>reaction color</b>. The base light stays on underneath. Off = classic: only the pressed key lights up.</p>
+            <label class="slider"><span>Base hue <b id="vBaseHue"></b></span><input type="range" id="baseHue" class="hue" min="0" max="255"></label>
+            <label class="slider"><span>Base saturation <b id="vBaseSat"></b></span><input type="range" id="baseSat" class="sat" min="0" max="255"></label>
+            <label class="slider"><span>Base brightness <b id="vBaseVal"></b></span><input type="range" id="baseVal" min="0" max="255"></label>
           </div>
         </div>
         <div class="card effects" id="fxList"></div>
       </div>
     </section>
 
-    <!-- PROFILE -->
+    <!-- PROFILES -->
     <section id="view-profiles" class="view">
-      <header class="head"><div><h1>Profile</h1><p>Beleuchtung und optional die Tastenbelegung wechseln automatisch, sobald ein bestimmtes Programm im Vordergrund ist.</p></div>
-        <div class="head-tools"><label class="switch"><input type="checkbox" id="autoToggle2"><span></span>Automatisch wechseln</label><button class="btn primary" id="profNew">+ Neues Profil</button></div></header>
+      <header class="head"><div><h1>Profiles</h1><p>Lighting and optionally the key layout switch automatically as soon as a specific program is in the foreground.</p></div>
+        <div class="head-tools"><label class="switch"><input type="checkbox" id="autoToggle2"><span></span>Switch automatically</label><button class="btn primary" id="profNew">+ New profile</button></div></header>
       <div class="prof-layout"><div id="profList" class="prof-list"></div><div id="profEditor" class="prof-editor"></div></div>
     </section>
 
-    <!-- INTEGRATIONEN -->
+    <!-- INTEGRATIONS -->
     <section id="view-integrations" class="view">
-      <header class="head"><div><h1>Integrationen</h1><p>Die Tastatur zeigt Zustände deines PCs an – Mikrofon, Lautstärke, Auslastung – und spart Licht, wenn du weg bist.</p></div></header>
+      <header class="head"><div><h1>Integrations</h1><p>The keyboard shows the state of your PC – microphone, volume, load – and saves light when you are away.</p></div></header>
       <div id="integBox"></div>
     </section>
 
-    <!-- MAKROS -->
+    <!-- MACROS -->
     <section id="view-macros" class="view">
-      <header class="head"><div><h1>Makros</h1><p>Texte, Tastenfolgen und Kombinationen auf eine Taste legen. Sie laufen direkt auf der Tastatur – auch ohne PXKeys.</p></div><div class="head-tools"><label class="btn sm" for="macImport">Importieren …</label><input type="file" id="macImport" accept=".json,application/json" hidden><button class="btn sm" id="macExport">Alle exportieren</button></div></header>
+      <header class="head"><div><h1>Macros</h1><p>Put text, key sequences and combinations on a single key. They run on the keyboard itself – even without PXKeys.</p></div><div class="head-tools"><label class="btn sm" for="macImport">Import …</label><input type="file" id="macImport" accept=".json,application/json" hidden><button class="btn sm" id="macExport">Export all</button></div></header>
       <div id="macroBox"></div>
     </section>
 
-    <!-- FARBEN -->
+    <!-- COLORS -->
     <section id="view-colors" class="view">
-      <header class="head"><div><h1>Farben</h1><p>Jede Taste in ihrer eigenen Farbe. Farbe wählen, dann Tasten anklicken oder darüberziehen.</p></div>
-        <div class="seg" id="colorsMode"><button class="segb" data-fx="0">Aus</button><button class="segb" data-fx="57">Eigene Farben</button><button class="segb" data-fx="58">+ Tastendruck</button></div></header>
-      <div id="colorsLock" class="owner" hidden>Für Farben pro Taste braucht die Tastatur Firmware v7. Du bekommst sie im Bereich „Firmware“.</div>
+      <header class="head"><div><h1>Colors</h1><p>Give every key its own color. Pick a color, then click or drag across keys.</p></div>
+        <div class="seg" id="colorsMode"><button class="segb" data-fx="0">Off</button><button class="segb" data-fx="57">Custom colors</button><button class="segb" data-fx="58">+ Key press</button></div></header>
+      <div id="colorsLock" class="owner" hidden>Per-key colors need firmware v7 on the keyboard. You can install it in the “Firmware” section.</div>
       <div class="kb-fit-wrap card"><div class="kb-fit" id="fitColors"><div class="kb glow" id="kbColors"></div></div></div>
       <div class="card colors-panel">
-        <div><h4>Farbpalette</h4><div class="pal-row" id="colorsPal"></div><small class="hint">Auf die Farbe klicken zum Malen · auf das Feld darin doppelklicken oder anklicken, um sie zu ändern. Maximal 8 Farben pro Profil.</small></div>
-        <div id="colorsTools" class="tools"><h4>Schnellwerkzeuge</h4><div class="chips"><button class="chip" data-t="all">Alles füllen</button><button class="chip" data-t="wasd">WASD</button><button class="chip" data-t="arrows">Pfeiltasten</button><button class="chip" data-t="frow">F-Reihe</button><button class="chip" data-t="numrow">Zahlenreihe</button><button class="chip" data-t="gradient">Verlauf</button><button class="chip" data-t="reset">Zurücksetzen</button></div></div>
+        <div><h4>Palette</h4><div class="pal-row" id="colorsPal"></div><small class="hint">Click a color to paint with it · click the small circle on it to change the color. Up to 8 colors per profile.</small></div>
+        <div id="colorsTools" class="tools"><h4>Quick tools</h4><div class="chips"><button class="chip" data-t="all">Fill all</button><button class="chip" data-t="wasd">WASD</button><button class="chip" data-t="arrows">Arrow keys</button><button class="chip" data-t="frow">F row</button><button class="chip" data-t="numrow">Number row</button><button class="chip" data-t="gradient">Gradient</button><button class="chip" data-t="reset">Reset</button></div></div>
       </div>
     </section>
 
-    <!-- AKTIONEN -->
+    <!-- ACTIONS -->
     <section id="view-actions" class="view">
-      <header class="head"><div><h1>Aktionen</h1><p>Tasten, die PXKeys steuern: Profil wechseln, Licht dimmen, Effekt wechseln. Lege sie im Bereich „Tasten“ auf beliebige Tasten (Kategorie „PXKeys-Aktionen“).</p></div></header>
+      <header class="head"><div><h1>Actions</h1><p>Keys that control PXKeys: switch profile, dim the light, change the effect. Put them on any key in the “Keys” section (category “PXKeys actions”).</p></div></header>
       <div class="card"><div id="actionsBox" class="act-list"></div></div>
-      <p class="hint">Aktionstasten melden sich bei PXKeys – die App muss laufen (der Infobereich genügt). Ohne PXKeys tun sie nichts.</p>
+      <p class="hint">Action keys report to PXKeys – the app has to be running (the tray is enough). Without PXKeys they do nothing.</p>
     </section>
 
-    <!-- TEST -->
+    <!-- KEY TEST -->
     <section id="view-test" class="view">
-      <header class="head"><div><h1>Tastentest</h1><p>Drücke Tasten – getestete leuchten grün. Gelesen wird direkt aus der Schaltmatrix, unabhängig von der Belegung.</p></div>
-        <div class="head-tools"><div class="stat"><b id="testCount">0</b> / <span id="testTotal">0</span> getestet</div><button class="btn" id="testReset">Zurücksetzen</button></div></header>
-      <div class="banner ok" id="testOk" hidden><span>✔ Hardware-Matrix aktiv – auch Fn und Layer-Tasten werden erkannt.</span></div>
-      <div class="banner" id="testNote" hidden><span>Die Firmware liefert (noch) keine Matrix-Daten – der Test nutzt Tastatur-Ereignisse des Systems. Fn und Medientasten lassen sich so nicht prüfen. Für den Hardware-Test die Firmware aktualisieren.</span></div>
+      <header class="head"><div><h1>Key test</h1><p>Press keys – tested keys turn green. It reads the switch matrix directly, independent of the layout.</p></div>
+        <div class="head-tools"><div class="stat"><b id="testCount">0</b> / <span id="testTotal">0</span> tested</div><button class="btn" id="testReset">Reset</button></div></header>
+      <div class="banner ok" id="testOk" hidden><span>✔ Hardware matrix active – Fn and layer keys are detected too.</span></div>
+      <div class="banner" id="testNote" hidden><span>The firmware does not provide matrix data (yet) – the test uses system keyboard events. Fn and media keys cannot be checked that way. Update the firmware for the hardware test.</span></div>
       <div class="kb-fit-wrap card"><div class="kb-fit" id="fitTest"><div class="kb" id="kbTest"></div></div></div>
     </section>
 
-    <!-- SICHERUNG -->
+    <!-- BACKUP -->
     <section id="view-backup" class="view">
-      <header class="head"><div><h1>Sicherung &amp; Wartung</h1><p>Belegung und Beleuchtung sichern, zurücksetzen oder die Tastatur in den Flash-Modus schicken.</p></div></header>
+      <header class="head"><div><h1>Backup &amp; maintenance</h1><p>Back up or reset the layout and lighting, or send the keyboard into flash mode.</p></div></header>
       <div class="cards">
-        <div class="card"><h3>Exportieren</h3><p>Speichert alle Layer und die Beleuchtung in einer Datei.</p><button class="btn primary" id="exportBtn">Sicherung speichern</button></div>
-        <div class="card"><h3>Importieren</h3><p>Stellt eine gespeicherte Sicherung wieder her.</p><label class="btn" for="importFile">Datei wählen …</label><input type="file" id="importFile" accept=".json,application/json" hidden></div>
-        <div class="card"><h3>Standard-Belegung</h3><p>Setzt alle Layer auf die Firmware-Vorlage zurück.</p><button class="btn" id="factoryBtn">Auf Standard zurücksetzen</button></div>
-        <div class="card danger"><h3>Bootloader starten</h3><p>Versetzt die Tastatur in den Flash-Modus. Sie ist danach bis zum Neustart nicht nutzbar.</p><button class="btn warn" id="bootBtn">Bootloader starten</button></div>
-        <div class="card danger"><h3>Speicher löschen</h3><p>Löscht Belegung und Licht im EEPROM. Danach USB neu einstecken.</p><button class="btn warn" id="eepromBtn">EEPROM zurücksetzen</button></div>
+        <div class="card"><h3>Export</h3><p>Saves all layers and the lighting to a file.</p><button class="btn primary" id="exportBtn">Save backup</button></div>
+        <div class="card"><h3>Import</h3><p>Restores a saved backup.</p><label class="btn" for="importFile">Choose file …</label><input type="file" id="importFile" accept=".json,application/json" hidden></div>
+        <div class="card"><h3>Default layout</h3><p>Resets all layers to the firmware template.</p><button class="btn" id="factoryBtn">Reset to default</button></div>
+        <div class="card danger"><h3>Start bootloader</h3><p>Puts the keyboard into flash mode. It cannot be used until it restarts.</p><button class="btn warn" id="bootBtn">Start bootloader</button></div>
+        <div class="card danger"><h3>Erase memory</h3><p>Erases the layout and lighting stored in the EEPROM. Replug USB afterwards.</p><button class="btn warn" id="eepromBtn">Reset EEPROM</button></div>
       </div>
     </section>
 
     <!-- FIRMWARE -->
     <section id="view-fw" class="view">
-      <header class="head"><div><h1>Firmware</h1><p>Die passende Firmware ist in der App enthalten – ein Klick installiert sie.</p></div></header>
+      <header class="head"><div><h1>Firmware</h1><p>The matching firmware is included in the app – one click installs it.</p></div></header>
       <div class="cards">
         <div class="card"><h3>Version</h3>
-          <dl class="fwv"><dt>Auf der Tastatur</dt><dd id="fwDev">–</dd><dt>In dieser App</dt><dd id="fwApp">–</dd><dt>Status</dt><dd id="fwState">–</dd></dl>
-          <button class="btn primary" id="fwBtn">Firmware installieren</button>
-          <p class="muted" style="margin:12px 0 0">Belegung und Beleuchtung werden vorher gesichert und danach bei Bedarf wiederhergestellt.</p></div>
-        <div class="card"><h3>Ablauf</h3>
-          <ol class="steps" id="fwSteps"><li data-s="prepare">Vorbereiten &amp; sichern</li><li data-s="waiting">Flash-Modus der Tastatur</li><li data-s="writing">Firmware schreiben</li><li data-s="reset">Tastatur neu starten</li><li data-s="connect">Wieder verbinden</li></ol>
-          <div class="hintbox" id="fwHint" hidden>Die Tastatur reagiert nicht von selbst? <b>Fn + Esc</b> drücken – oder USB abziehen, <b>Esc gedrückt halten</b> und wieder einstecken.</div>
+          <dl class="fwv"><dt>On the keyboard</dt><dd id="fwDev">–</dd><dt>In this app</dt><dd id="fwApp">–</dd><dt>Status</dt><dd id="fwState">–</dd></dl>
+          <button class="btn primary" id="fwBtn">Install firmware</button>
+          <p class="muted" style="margin:12px 0 0">Your layout and lighting are backed up first and restored afterwards if needed.</p></div>
+        <div class="card"><h3>Steps</h3>
+          <ol class="steps" id="fwSteps"><li data-s="prepare">Prepare &amp; back up</li><li data-s="waiting">Keyboard flash mode</li><li data-s="writing">Write firmware</li><li data-s="reset">Restart keyboard</li><li data-s="connect">Reconnect</li></ol>
+          <div class="hintbox" id="fwHint" data-t-html hidden>Keyboard not reacting on its own? Press <b>Fn + Esc</b> – or unplug USB, <b>hold Esc</b> and plug it back in.</div>
           <pre class="log" id="fwLog" hidden></pre></div>
       </div>
     </section>
 
-    <!-- EINSTELLUNGEN -->
+    <!-- SETTINGS -->
     <section id="view-settings" class="view">
-      <header class="head"><div><h1>Einstellungen</h1><p>Verhalten der App im Hintergrund.</p></div></header>
+      <header class="head"><div><h1>Settings</h1><p>Language, background behavior and more.</p></div></header>
       <div class="card settings" id="settingsBox"></div>
     </section>
   </main>
 </div>
 
-<dialog id="dlg"><form method="dialog"><h3 id="dlgTitle"></h3><p id="dlgText"></p><div class="dlg-actions"><button class="btn" value="cancel">Abbrechen</button><button class="btn primary" value="ok" id="dlgOk">OK</button></div></form></dialog>
-<dialog id="palette"><div class="pal"><input id="palInput" class="pal-input" placeholder="Befehl suchen … (Ansicht, Profil, Effekt)" autocomplete="off"><div id="palList" class="pal-list"></div><div class="pal-foot"><kbd>↑↓</kbd> wählen <kbd>Enter</kbd> ausführen <kbd>Esc</kbd> schließen</div></div></dialog>
+<dialog id="dlg"><form method="dialog"><h3 id="dlgTitle"></h3><p id="dlgText"></p><div class="dlg-actions"><button class="btn" value="cancel">Cancel</button><button class="btn primary" value="ok" id="dlgOk">OK</button></div></form></dialog>
+<dialog id="palette"><div class="pal"><input id="palInput" class="pal-input" placeholder="Search a command … (view, profile, effect)" autocomplete="off"><div id="palList" class="pal-list"></div><div class="pal-foot" data-t-html><kbd>↑↓</kbd> select <kbd>Enter</kbd> run <kbd>Esc</kbd> close</div></div></dialog>
 <div id="toast" class="toast" hidden></div>
-<script type="module" src="ui.js"></script>
+<script type="module" src="boot.js"></script>
 </body>
 </html>
