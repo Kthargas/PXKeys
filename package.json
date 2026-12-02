@@ -1,0 +1,89 @@
+{
+  "name": "pxkeys",
+  "version": "0.1.0",
+  "description": "PXKeys – Steuerzentrale für die Glorious GMMK2 (QMK/VIA)",
+  "main": "main.js",
+  "private": true,
+  "scripts": {
+    "start": "electron .",
+    "demo": "electron . --demo",
+    "lint": "eslint .",
+    "test": "node --test test/via.test.mjs test/profiles.test.mjs test/integrations.test.mjs test/macros.test.mjs test/perkey.test.mjs",
+    "dist": "electron-builder --win nsis portable",
+    "pack": "electron-builder --win --dir"
+  },
+  "devDependencies": {
+    "@fontsource-variable/inter": "^5.3.0",
+    "electron": "^33.0.0",
+    "electron-builder": "^26.18.0",
+    "eslint": "^10.16.0",
+    "globals": "^17.15.0",
+    "lucide-static": "^1.85.0"
+  },
+  "author": "Tom",
+  "build": {
+    "appId": "local.pxkeys.app",
+    "productName": "PXKeys",
+    "copyright": "PXKeys",
+    "directories": {
+      "output": "dist"
+    },
+    "files": [
+      "*.js",
+      "package.json",
+      "src/**/*"
+    ],
+    "extraResources": [
+      {
+        "from": "resources",
+        "to": "resources"
+      },
+      {
+        "from": "firmware/keymaps",
+        "to": "resources/firmware-source"
+      }
+    ],
+    "publish": [
+      {
+        "provider": "github",
+        "owner": "Kthargas",
+        "repo": "PXKeys"
+      }
+    ],
+    "asar": true,
+    "win": {
+      "target": [
+        {
+          "target": "nsis",
+          "arch": [
+            "x64"
+          ]
+        },
+        {
+          "target": "portable",
+          "arch": [
+            "x64"
+          ]
+        }
+      ],
+      "signAndEditExecutable": true,
+      "icon": "build/icon.ico"
+    },
+    "nsis": {
+      "oneClick": false,
+      "perMachine": false,
+      "allowToChangeInstallationDirectory": true,
+      "createDesktopShortcut": true,
+      "createStartMenuShortcut": true,
+      "shortcutName": "PXKeys",
+      "deleteAppDataOnUninstall": false,
+      "artifactName": "PXKeys-Setup-${version}.${ext}"
+    },
+    "portable": {
+      "artifactName": "PXKeys-Portable-${version}.${ext}"
+    }
+  },
+  "dependencies": {
+    "electron-updater": "^6.8.11"
+  }
+}
