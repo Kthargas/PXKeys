@@ -20,11 +20,11 @@
     "globals": "^17.15.0",
     "lucide-static": "^1.85.0"
   },
-  "author": "Tom",
+  "author": "Kthargas",
   "build": {
     "appId": "local.pxkeys.app",
     "productName": "PXKeys",
-    "copyright": "PXKeys",
+    "copyright": "Copyright © 2026 Kthargas",
     "directories": {
       "output": "dist"
     },

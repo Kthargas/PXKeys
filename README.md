@@ -1,3 +1,5 @@
+<p align="center"><img src="docs/banner.png" alt="PXKeys – Steuerzentrale für die Glorious GMMK2"></p>
+
 # PXKeys
 
 Steuerzentrale für die **Glorious GMMK2 96 % ISO** (QMK + VIA).
