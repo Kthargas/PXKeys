@@ -23,10 +23,17 @@ jobs:
       - run: npm ci
       - run: npm run lint
       - run: npm test
-      - name: Build and publish
-        run: npx electron-builder --win nsis portable --publish always
+      - name: Build
+        run: npx electron-builder --win nsis portable --publish never
         env:
-          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           # Optional – only if you have a code-signing certificate (.pfx), see docs/RELEASE.md:
           CSC_LINK: ${{ secrets.CSC_LINK }}
           CSC_KEY_PASSWORD: ${{ secrets.CSC_KEY_PASSWORD }}
+      # One single release with proper notes (electron-builder would create drafts and one per target).
+      - name: Publish release
+        shell: bash
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          VERSION="${GITHUB_REF_NAME#v}"
+          gh release create "${GITHUB_REF_NAME}"             "dist/PXKeys-Setup-${VERSION}.exe"             "dist/PXKeys-Setup-${VERSION}.exe.blockmap"             "dist/PXKeys-Portable-${VERSION}.exe"             dist/latest.yml             --title "PXKeys ${VERSION}"             --notes-file .github/release-notes.md             --verify-tag
